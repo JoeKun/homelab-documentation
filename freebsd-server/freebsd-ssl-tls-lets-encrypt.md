@@ -1,6 +1,6 @@
 # SSL/TLS certificates with Let’s Encrypt on FreeBSD
 
-Having a valid and trusted SSL/TLS certificate is a must for external facing services in a homelab. Nowadays, setting up a great SSL/TLS certificate is a no-brainer, especially with the advent of [Let’s Encrypt](https://letsencrypt.org), which is a free and automated certificate authority, capable of signing certificates trusted by all major web browsers.
+Having a valid and trusted SSL/TLS certificate is a must for external-facing services in a homelab. Nowadays, setting up a great SSL/TLS certificate is a no-brainer, especially with the advent of [Let’s Encrypt](https://letsencrypt.org), which is a free and automated certificate authority, capable of signing certificates trusted by all major web browsers.
 
 In this guide, we’ll cover how to get started with SSL/TLS certificates on FreeBSD, using a generally applicable approach to obtaining SSL/TLS certificates with Let’s Encrypt, which isn’t tied to one specific service that needs to use the certificate. This way, you’ll be able to use your new SSL/TLS certificate not only for your web server of choice, such as `nginx`, but also down the road for other services you might be interested in hosting, such as a mail server, or a GitLab container registry.
 

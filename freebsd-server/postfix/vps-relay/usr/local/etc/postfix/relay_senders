@@ -1,0 +1,10 @@
+# /usr/local/etc/postfix/relay_senders: envelope senders allowed to relay
+
+# Each domain also covers its subdomains, such as my_server.my_domain.tld,
+# since parent_domain_matches_subdomains includes smtpd_access_maps.
+# <> is the empty sender of bounces.
+# Rebuild the database with postmap after any change.
+
+my_domain.tld           OK
+my_other_domain.xyz     OK
+<>                      OK

@@ -80,7 +80,7 @@ These are the same four settings recommended by the package’s installation mes
 
 ### Main configuration file
 
-Replace the sample main configuration file with a symbolic link to the one for this stage, [provided in the repository](postfix/system-mail/usr/local/etc/postfix/main.cf).
+Replace the sample main configuration file with a symbolic link to [the one for this stage](postfix/system-mail/usr/local/etc/postfix/main.cf) in the `homelab-documentation` repository.
 
 ```console
 # cd /usr/local/etc/postfix
