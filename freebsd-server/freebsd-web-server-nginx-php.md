@@ -122,7 +122,7 @@ srw-rw----  1 www www 0 Sep  6 21:33 /var/run/php-fpm.sock
 
 ## Configure `nginx`
 
-Replace the default `nginx.conf`, and add the reusable snippets alongside it, as symbolic links to the files provided in this repository.
+Replace the default `nginx.conf`, and add the reusable snippets alongside it, as symbolic links to the files provided in the [`nginx` configuration directory](nginx/usr/local/etc/nginx) of the `homelab-documentation` repository.
 
 ```console
 # cd /usr/local/etc/nginx
