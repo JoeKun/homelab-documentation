@@ -198,7 +198,7 @@ Clone a new ports tree for the current quarterly branch from FreeBSD’s officia
 # poudriere ports -c -p 2026Q3 -B 2026Q3
 ```
 
-In addition to that, let’s clone a `default` ports tree so we’ll be able to easily set default options that will apply to all ports trees.
+In addition to that, let’s clone a `default` ports tree, which we’ll use to look up a port’s available options.
 
 ```console
 # poudriere ports -c -B 2026Q3
@@ -216,6 +216,18 @@ For now, let’s start with building our own version of the packages we installe
 ports-mgmt/pkg
 ports-mgmt/poudriere
 devel/git
+EOF
+```
+
+Also create a file for the port options shared by every jail, which starts out empty, since these packages build fine with their default options.
+
+```console
+# cat << EOF > /usr/local/etc/poudriere.d/make.conf
+# /usr/local/etc/poudriere.d/make.conf
+
+# Port options for every package built by poudriere, in every jail.
+# Each section lists only the options it changes from the port’s defaults,
+# with <category>_<port>_SET+= and <category>_<port>_UNSET+=.
 EOF
 ```
 
@@ -312,14 +324,50 @@ Build packages for updated ports.
 Add a new entry to the package list.
 
 ```console
-# echo "misc/figlet" >> /usr/local/etc/poudriere.d/pkglist
+# echo "www/nginx" >> /usr/local/etc/poudriere.d/pkglist
 ```
 
-If the default set of options for this package don’t suit you, you may customize them with the `options` command.
+If the default set of options for this package doesn’t suit you, list its available options and their defaults from the `default` ports tree.
 
 ```console
-# poudriere options -c -n misc/figlet
+# make -C /usr/local/poudriere/ports/default/www/nginx showconfig
+===> The following configuration options are available for nginx-1.30.8_1,3:
+     DEBUG=off: Build with debugging support
+     DEBUGLOG=off: Enable debug log (--with-debug)
+     DSO=on: Enable dynamic modules support
+     FILE_AIO=on: Enable file aio
+     IPV6=on: Enable IPv6 support
+[...]
+====> Modules that require MAIL module
+     MAIL=on: Enable IMAP4/POP3/SMTP proxy module
+     MAIL_IMAP=off: Enable IMAP4 proxy module
+     MAIL_POP3=off: Enable POP3 proxy module
+     MAIL_SMTP=off: Enable SMTP proxy module
+     MAIL_SSL=on: Enable mail_ssl module
+[...]
+====> Third-party modules
+     AJP=off: 3rd party ajp module
+     AWS_AUTH=off: 3rd party aws auth module
+     BROTLI=off: 3rd party brotli module
+     CACHE_PURGE=off: 3rd party cache_purge module
+[...]
+===> Use 'make config' to modify these settings
 ```
+
+For example, `nginx` can compress responses with Brotli, which is more efficient than gzip, but only with the third-party `BROTLI` module, which is off by default. Conversely, its mail proxy modules, `MAIL` and `MAIL_SSL`, are on by default, but have no use alongside an actual mail server.
+
+To change those options, append a commented section to `make.conf`, listing only the options you change. The variable names combine the port’s category and name, joined by an underscore, followed by `_SET` for options to turn on, or `_UNSET` for options to turn off.
+
+```console
+# cat << EOF >> /usr/local/etc/poudriere.d/make.conf
+
+# www/nginx: Brotli compression, and no mail proxy
+www_nginx_SET+=BROTLI
+www_nginx_UNSET+=MAIL MAIL_SSL
+EOF
+```
+
+Avoid the `poudriere options` command for this. It saves every option of the port, along with the port’s version, into a file under `/usr/local/etc/poudriere.d/options`, which takes precedence over `make.conf` for that port.
 
 And start building again.
 
