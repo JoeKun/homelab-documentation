@@ -56,3 +56,4 @@ databases/redis
 
 # Mail server
 mail/postfix
+mail/dovecot24

@@ -55,3 +55,4 @@ If you suspect there may be an unspecified prerequisite in any of these document
 
  22. [System mail with Postfix on FreeBSD](freebsd-system-mail-postfix.md)
  23. [Outbound mail relay with Postfix on FreeBSD](freebsd-mail-relay-postfix.md)
+ 24. [Mailboxes with Dovecot on FreeBSD](freebsd-mailboxes-dovecot.md)

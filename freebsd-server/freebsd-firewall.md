@@ -27,7 +27,7 @@ For example, you can define:
 #-----------------------------------------------------------
 
 ext_if = "vtnet0"
-tcp_services = "{ ssh, domain, http, https, smtp, smtps, submission }"
+tcp_services = "{ ssh, domain, http, https, smtp, smtps, submission, imaps }"
 udp_services = "{ domain }"
 icmp_types = "{ echoreq, unreach }"
 
