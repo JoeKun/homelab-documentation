@@ -97,6 +97,12 @@ inet_interfaces = loopback-only
 mynetworks_style = host
 ```
 
+It also only uses IPv4. This setting has to be explicit: otherwise, every upgrade of the package adds it to `main.cf`, replacing the symbolic link with an edited copy.
+
+```
+inet_protocols = ipv4
+```
+
 FreeBSD’s own aliases come first, followed by a local aliases file, described [below](#where-mail-for-root-goes).
 
 ```
@@ -191,8 +197,6 @@ my_server               IN      TXT     "v=spf1 a -all"
 ```
 
 For context, SPF stands for Sender Policy Framework, and it offers a standard method for administrators to list the addresses allowed to send mail for a domain name. The `a` mechanism authorizes exactly the addresses of the host’s own `A` and `AAAA` records.
-
-Postfix may connect over IPv6 whenever the recipient’s mail server has an IPv6 address. If the host has an IPv6 address without a reverse DNS record, either ask the provider for one, or restrict Postfix on that host to IPv4 with `inet_protocols = ipv4`, as a private tweak.
 
 
 ## Confirm correct behavior

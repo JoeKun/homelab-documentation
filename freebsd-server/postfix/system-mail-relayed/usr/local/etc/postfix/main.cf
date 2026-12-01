@@ -62,6 +62,10 @@ mynetworks_style = host
 # in the firewall.
 inet_interfaces = loopback-only
 
+# Use IPv4 only. Setting this explicitly also stops the package from adding
+# it on every upgrade, which would replace this symbolic link with a file.
+inet_protocols = ipv4
+
 
 #-----------------------------------------------------------
 # Local delivery
