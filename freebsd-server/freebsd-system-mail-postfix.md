@@ -17,6 +17,27 @@ This is the first step of a multi-part mail server setup series: later guides bu
 **Outbound port 25 must be open for mail to leave.** This configuration delivers mail directly to each recipient’s mail server, on port 25. Many residential internet service providers block outbound connections to that port. If yours does, you can still follow this guide entirely, and confirm that everything works up to the point where mail leaves the machine; the next guide then sends that mail through a relay instead.
 
 
+## Essential DNS records
+
+Mail delivery is a complex and multi-layered problem. Over the years, mail providers have employed various methods for reducing spam. This problem domain is large enough that we need to cover it in greater depth in a future guide.
+
+Nevertheless, there are some essential DNS records that need to be created for your server’s system mail to have a reasonable chance of not being flagged as spam by external mail servers.
+
+**Address records.** Your server’s fully qualified host name, such as `my_server.my_domain.tld`, must resolve to the host’s public addresses, in the zone file for `my_domain.tld`, as shown in [Authoritative DNS server with BIND on FreeBSD](freebsd-dns-bind.md#address-and-canonical-name-records).
+
+**Reverse DNS records.** Each of those addresses resolves back to a host name that itself resolves to the same address. Ideally, that’s the server’s fully qualified host name, `my_server.my_domain.tld`, which is also the name Postfix introduces itself with when connecting to other mail servers. These live in the provider’s reverse zone; you will have to contact your internet service provider or cloud provider as appropriate to have them update the reverse DNS `PTR` record as needed.
+
+**An SPF record for the host name.** System mail leaves as `root@my_server.my_domain.tld`, so receiving servers look for an SPF policy at `my_server.my_domain.tld` itself, not at `my_domain.tld`.
+
+```
+my_server               IN      A       89.67.45.123
+my_server               IN      AAAA    1234:5678:9abc:edcb::a
+my_server               IN      TXT     "v=spf1 a -all"
+```
+
+For context, SPF stands for Sender Policy Framework, and it offers a standard method for administrators to list the addresses allowed to send mail for a domain name. The `a` mechanism authorizes exactly the addresses of the host’s own `A` and `AAAA` records.
+
+
 ## Install Postfix
 
 If you’re using `poudriere` following [this guide](freebsd-poudriere.md), then add Postfix to the list of packages built by `poudriere`.
@@ -176,27 +197,6 @@ Then start the `postfix` service.
 ```console
 # service postfix start
 ```
-
-
-## Essential DNS records
-
-Mail delivery is a complex and multi-layered problem. Over the years, mail providers have employed various methods for reducing spam. This problem domain is large enough that we need to cover it in greater depth in a future guide.
-
-Nevertheless, there are some essential DNS records that need to be created for your server’s system mail to have a reasonable chance of not being flagged as spam by external mail servers.
-
-**Address records.** Your server’s fully qualified host name, such as `my_server.my_domain.tld`, must resolve to the host’s public addresses, in the zone file for `my_domain.tld`, as shown in [Authoritative DNS server with BIND on FreeBSD](freebsd-dns-bind.md#address-and-canonical-name-records).
-
-**Reverse DNS records.** Each of those addresses resolves back to a host name that itself resolves to the same address. Ideally, that’s the server’s fully qualified host name, `my_server.my_domain.tld`, which is also the name Postfix introduces itself with when connecting to other mail servers. These live in the provider’s reverse zone; you will have to contact your internet service provider or cloud provider as appropriate to have them update the reverse DNS `PTR` record as needed.
-
-**An SPF record for the host name.** System mail leaves as `root@my_server.my_domain.tld`, so receiving servers look for an SPF policy at `my_server.my_domain.tld` itself, not at `my_domain.tld`.
-
-```
-my_server               IN      A       89.67.45.123
-my_server               IN      AAAA    1234:5678:9abc:edcb::a
-my_server               IN      TXT     "v=spf1 a -all"
-```
-
-For context, SPF stands for Sender Policy Framework, and it offers a standard method for administrators to list the addresses allowed to send mail for a domain name. The `a` mechanism authorizes exactly the addresses of the host’s own `A` and `AAAA` records.
 
 
 ## Confirm correct behavior
