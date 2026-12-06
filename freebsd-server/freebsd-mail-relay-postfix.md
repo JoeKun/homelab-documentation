@@ -57,11 +57,11 @@ The last component of the SPF record, `-all`, instructs receiving servers to rej
 
 ## Create a client certificate on `my_server`
 
-Create a dedicated, long-lived, self-signed certificate for `my_server` to authenticate with.
+Create a dedicated, long-lived, self-signed certificate for `my_server` to authenticate with, using ML-DSA, a post-quantum signature algorithm.
 
 ```console
 # openssl req -x509 -noenc \
-    -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+    -newkey mldsa65 \
     -days 36500 \
     -subj "/CN=my_server.my_domain.tld" \
     -keyout /usr/local/etc/ssl/private/postfix-relay-client.key \
@@ -350,7 +350,7 @@ postfix/cleanup[96476]: EAD2A78D: message-id=<[date_time].E3C9278C@my_server.my_
 postfix/local[97039]: E3C9278C: to=<root@my_server.my_domain.tld>, orig_to=<root>, relay=local, delay=0.05, delays=0.03/0.01/0/0, dsn=2.0.0, status=sent (forwarded as EAD2A78D)
 postfix/qmgr[43583]: EAD2A78D: from=<root@my_server.my_domain.tld>, size=476, nrcpt=1 (queue active)
 postfix/qmgr[43583]: E3C9278C: removed
-postfix/smtp[97306]: Verified TLS connection established to mail-relay.my_domain.tld[45.123.89.67]:465: TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits) key-exchange X25519MLKEM768 server-signature ECDSA (prime256v1) server-digest SHA256 client-signature ECDSA (prime256v1) client-digest SHA256
+postfix/smtp[97306]: Verified TLS connection established to mail-relay.my_domain.tld[45.123.89.67]:465: TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits) key-exchange X25519MLKEM768 server-signature ECDSA (prime256v1) server-digest SHA256 client-signature ML-DSA-65
 postfix/smtp[97306]: EAD2A78D: to=<john@external-domain.tld>, orig_to=<root>, relay=mail-relay.my_domain.tld[45.123.89.67]:465, delay=0.59, delays=0/0.02/0.49/0.07, tls=secure, dsn=2.0.0, status=sent (250 2.0.0 Ok: queued as 7B829538)
 postfix/qmgr[43583]: EAD2A78D: removed
 ```
@@ -359,7 +359,7 @@ On `my_vps`, `/var/log/maillog` should show the connection from `my_server`, the
 
 ```
 postfix/smtpd[32221]: connect from my_server.my_domain.tld[89.67.45.123]
-postfix/smtpd[32221]: Untrusted TLS connection established from my_server.my_domain.tld[89.67.45.123]: TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits) key-exchange X25519MLKEM768 server-signature ECDSA (prime256v1) server-digest SHA256 client-signature ECDSA (prime256v1) client-digest SHA256
+postfix/smtpd[32221]: Untrusted TLS connection established from my_server.my_domain.tld[89.67.45.123]: TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits) key-exchange X25519MLKEM768 server-signature ECDSA (prime256v1) server-digest SHA256 client-signature ML-DSA-65
 postfix/smtpd[32221]: 7B829538: client=my_server.my_domain.tld[89.67.45.123]
 postfix/cleanup[33595]: 7B829538: message-id=<[date_time].E3C9278C@my_server.my_domain.tld>
 postfix/qmgr[29849]: 7B829538: from=<root@my_server.my_domain.tld>, size=707, nrcpt=1 (queue active)
@@ -408,13 +408,13 @@ postfix/cleanup[34575]: 23699B9F: message-id=<[date_time].1C6B0B9E@my_server.my_
 postfix/local[35489]: 1C6B0B9E: to=<root@my_server.my_domain.tld>, orig_to=<root>, relay=local, delay=0.05, delays=0.03/0.01/0/0, dsn=2.0.0, status=sent (forwarded as 23699B9F)
 postfix/qmgr[43583]: 23699B9F: from=<john@external-domain.tld>, size=414, nrcpt=1 (queue active)
 postfix/qmgr[43583]: 1C6B0B9E: removed
-postfix/smtp[35962]: Verified TLS connection established to mail-relay.my_domain.tld[45.123.89.67]:465: TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits) key-exchange X25519MLKEM768 server-signature ECDSA (prime256v1) server-digest SHA256 client-signature ECDSA (prime256v1) client-digest SHA256
+postfix/smtp[35962]: Verified TLS connection established to mail-relay.my_domain.tld[45.123.89.67]:465: TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits) key-exchange X25519MLKEM768 server-signature ECDSA (prime256v1) server-digest SHA256 client-signature ML-DSA-65
 postfix/smtp[35962]: 23699B9F: to=<john@external-domain.tld>, orig_to=<root>, relay=mail-relay.my_domain.tld[45.123.89.67]:465, delay=0.4, delays=0/0.02/0.32/0.05, tls=secure, dsn=5.7.1, status=bounced (host mail-relay.my_domain.tld[45.123.89.67] said: 554 5.7.1 <john@external-domain.tld>: Sender address rejected: Access denied (in reply to RCPT TO command))
 postfix/bounce[35976]: 23699B9F: sender non-delivery notification: 8CC64BA0
 postfix/cleanup[34575]: 8CC64BA0: message-id=<[date_time].8CC64BA0@my_server.my_domain.tld>
 postfix/qmgr[43583]: 8CC64BA0: from=<>, size=2561, nrcpt=1 (queue active)
 postfix/qmgr[43583]: 23699B9F: removed
-postfix/smtp[35962]: Verified TLS connection established to mail-relay.my_domain.tld[45.123.89.67]:465: TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits) key-exchange X25519MLKEM768 server-signature ECDSA (prime256v1) server-digest SHA256 client-signature ECDSA (prime256v1) client-digest SHA256
+postfix/smtp[35962]: Verified TLS connection established to mail-relay.my_domain.tld[45.123.89.67]:465: TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits) key-exchange X25519MLKEM768 server-signature ECDSA (prime256v1) server-digest SHA256 client-signature ML-DSA-65
 postfix/smtp[35962]: 8CC64BA0: to=<john@external-domain.tld>, relay=mail-relay.my_domain.tld[45.123.89.67]:465, delay=0.37, delays=0/0/0.3/0.07, tls=secure, dsn=2.0.0, status=sent (250 2.0.0 Ok: queued as DC46F53B)
 postfix/qmgr[43583]: 8CC64BA0: removed
 ```
