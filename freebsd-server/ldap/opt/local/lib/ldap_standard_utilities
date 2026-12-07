@@ -134,6 +134,21 @@ function ldap_qualified_mail_address() {
     fi
 }
 
+# Whether a fully qualified address belongs to the given domain, comparing
+# without regard to case, as DNS and the directory both do. A subdomain is
+# a domain of its own.
+function ldap_mail_address_is_in_domain() {
+    local address="${1}"
+    local domain_name="${2}"
+
+    local address_domain
+    address_domain=$(printf '%s' "${address##*@}" | tr '[:upper:]' '[:lower:]')
+    local lowercase_domain_name
+    lowercase_domain_name=$(printf '%s' "${domain_name}" | tr '[:upper:]' '[:lower:]')
+
+    [[ "${address}" == *"@"* ]] && [[ "${address_domain}" == "${lowercase_domain_name}" ]]
+}
+
 
 #-----------------------------------------------------------
 # Utility functions to talk to the LDAP server

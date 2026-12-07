@@ -1,0 +1,19 @@
+# Every outside address is listed at once, so that one correction is enough.
+ldap_create_user --domain "my_domain.tld" --alias-only --cn "contact"   \
+                 --mail-alias "support"                                 \
+                 --mail-alias "contact@my_other_domain.xyz"             \
+                 --mail-alias "help@external-domain.tld"                \
+                 --mail-destination "my_username"
+
+# Expected exit status: 1
+# Expected error output:
+
+Failed to create "cn=contact,ou=users,ou=my_domain.tld,o=homelab".
+An entry only accepts mail for addresses of its own domain, my_domain.tld,
+since mail for any other domain is looked up under that domain instead.
+The following mail addresses are therefore invalid for this new entry:
+  contact@my_other_domain.xyz
+  help@external-domain.tld
+Create a separate entry in the domain of each of these addresses instead.
+
+# Expected LDIF:

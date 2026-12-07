@@ -1,0 +1,23 @@
+# Domains are compared without regard to case, as DNS and the directory both
+# compare them. The address is stored as it was given.
+ldap_create_user --domain "my_domain.tld" --uid "amy"               \
+                 --given-name "Amy" --surname "Smith"               \
+                 --mail-alias "Amy.Smith@MY_DOMAIN.TLD"             \
+                 --user-password "secret"
+
+# Expected exit status: 0
+# Expected LDIF:
+
+dn: uid=amy,ou=users,ou=my_domain.tld,o=homelab
+objectClass: top
+objectClass: person
+objectClass: inetOrgPerson
+objectClass: inetLocalMailRecipient
+uid: amy
+cn: Amy Smith
+givenName: Amy
+sn: Smith
+userPassword: {CRYPT}$2a$12$SaltSaltSaltSaltSaltSaHashHashHashHashHashHashHashHas
+mail: amy@my_domain.tld
+mailLocalAddress: amy@my_domain.tld
+mailLocalAddress: Amy.Smith@MY_DOMAIN.TLD

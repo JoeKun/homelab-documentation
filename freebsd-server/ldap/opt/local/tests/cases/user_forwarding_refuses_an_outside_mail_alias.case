@@ -1,0 +1,19 @@
+# Forwarding changes where mail goes, not where it is looked up, so an alias in
+# another domain is just as unreachable on an entry that forwards.
+ldap_create_user --domain "my_domain.tld" --uid "jane"              \
+                 --given-name "Jane" --surname "Smith"              \
+                 --mail-alias "jane@my_other_domain.xyz"            \
+                 --mail-destination "jane@external-domain.tld"      \
+                 --user-password "secret"
+
+# Expected exit status: 1
+# Expected error output:
+
+Failed to create "uid=jane,ou=users,ou=my_domain.tld,o=homelab".
+An entry only accepts mail for addresses of its own domain, my_domain.tld,
+since mail for any other domain is looked up under that domain instead.
+The following mail addresses are therefore invalid for this new entry:
+  jane@my_other_domain.xyz
+Create a separate entry in the domain of each of these addresses instead.
+
+# Expected LDIF:

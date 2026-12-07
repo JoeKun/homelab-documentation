@@ -1,0 +1,17 @@
+# The identifier also gives the entry its first address, and one that already
+# names a domain keeps it, so it is held to the same rule as an alias.
+ldap_create_user --domain "my_domain.tld" --uid "amy@my_other_domain.xyz"   \
+                 --given-name "Amy" --surname "Smith"                       \
+                 --user-password "secret"
+
+# Expected exit status: 1
+# Expected error output:
+
+Failed to create "uid=amy@my_other_domain.xyz,ou=users,ou=my_domain.tld,o=homelab".
+An entry only accepts mail for addresses of its own domain, my_domain.tld,
+since mail for any other domain is looked up under that domain instead.
+The following mail addresses are therefore invalid for this new entry:
+  amy@my_other_domain.xyz
+Create a separate entry in the domain of each of these addresses instead.
+
+# Expected LDIF:

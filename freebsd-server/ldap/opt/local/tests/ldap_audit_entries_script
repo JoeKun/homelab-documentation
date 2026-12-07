@@ -1,0 +1,207 @@
+#! /usr/bin/env bash
+#
+# ldap_audit_entries_script
+#
+# Created by Joel Lopes Da Silva on 12/6/26.
+# Copyright © 2026 Joel Lopes Da Silva. All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#       http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# Run a script of ldap_create_* commands, such as a private copy of the sample
+# script, against an earlier revision of these scripts and against the current
+# ones, and report every entry that is now refused, or that would now be
+# created with different attributes.
+#
+#     ./ldap_audit_entries_script my_entries_script            against HEAD
+#     ./ldap_audit_entries_script my_entries_script main~3     against main~3
+#
+# Nothing contacts an LDAP server: both runs use the stubs of ldap_run_tests,
+# and print what each command would have sent. The commands have to be called
+# by name, as the sample script does, so that the stubs are found first.
+#
+# The report quotes the entries themselves, so it is only ever printed here,
+# and nothing is written outside a temporary directory removed on exit.
+#
+# Exits with 0 when both revisions produce the same entries, 1 when they don’t,
+# and 2 when the audit itself can’t run.
+
+# Capture script container directory
+pushd $(dirname "${0}") > /dev/null
+tests_directory=$(pwd)
+popd > /dev/null
+
+pushd "${tests_directory}/.." > /dev/null
+installation_directory=$(pwd)
+popd > /dev/null
+
+# Imports
+. "${tests_directory}/ldap_test_harness"
+
+
+#-----------------------------------------------------------
+# Parse arguments
+#-----------------------------------------------------------
+
+if [[ $# -lt 1 ]] || [[ $# -gt 2 ]] || [[ "${1}" == "-h" ]] || [[ "${1}" == "--help" ]]
+then
+    echo "Usage: ldap_audit_entries_script <script> [<revision>]" >&2
+    exit 2
+fi
+
+entries_script="${1}"
+baseline_revision="${2:-HEAD}"
+
+if [[ ! -f "${entries_script}" ]]
+then
+    echo "No such script: ${entries_script}" >&2
+    exit 2
+fi
+
+
+#-----------------------------------------------------------
+# Run entries script for both baseline and current version
+#-----------------------------------------------------------
+
+audit_directory=$(mktemp -d)
+trap 'rm -rf "${audit_directory}"' EXIT
+
+# The baseline is the same directory as this one, as it was at that revision.
+# `<revision>:./` names it relative to here, wherever the repository is. It is
+# archived from the top of the repository, since `git archive` run from
+# a subdirectory only keeps paths under that subdirectory, and a tree
+# archived on its own has none.
+mkdir -p "${audit_directory}/baseline_installation"
+if ! baseline_tree=$(git -C "${installation_directory}" rev-parse --verify --quiet "${baseline_revision}:./") || \
+   ! repository_directory=$(git -C "${installation_directory}" rev-parse --show-toplevel)
+then
+    echo "Could not find these scripts at revision ${baseline_revision}." >&2
+    exit 2
+fi
+git -C "${repository_directory}" archive "${baseline_tree}" \
+    | tar -x -C "${audit_directory}/baseline_installation"
+if [[ ! -d "${audit_directory}/baseline_installation/bin" ]]
+then
+    echo "Could not read these scripts at revision ${baseline_revision}." >&2
+    exit 2
+fi
+
+ldap_create_test_harness "${audit_directory}/baseline_installation" "${audit_directory}/baseline_harness"
+ldap_create_test_harness "${installation_directory}" "${audit_directory}/current_harness"
+
+for run in "baseline" "current"
+do
+    ldap_run_in_test_harness "${audit_directory}/${run}_harness" "${entries_script}" \
+        > "${audit_directory}/${run}.ldif" 2> "${audit_directory}/${run}.err"
+done
+
+
+#-----------------------------------------------------------
+# Entries by distinguished name
+#-----------------------------------------------------------
+
+# Each block of LDIF becomes one line: its distinguished name, a unit
+# separator, then the block with its line breaks replaced by record
+# separators. A group modified several times gathers all its blocks on one
+# line, in order, so that a membership moving from one command to another
+# shows as a change.
+function index_entries() {
+    awk '
+        function flush() {
+            if (block == "") return
+            if (!(key in content)) order[++count] = key
+            content[key] = content[key] (content[key] == "" ? "" : "\036\036") block
+            block = ""
+        }
+        $0 == "" { flush(); next }
+        block == "" { key = $0; block = $0; next }
+        { block = block "\036" $0 }
+        END {
+            flush()
+            for (i = 1; i <= count; i++) print order[i] "\037" content[order[i]]
+        }
+    ' "${1}"
+}
+
+index_entries "${audit_directory}/baseline.ldif" > "${audit_directory}/baseline.index"
+index_entries "${audit_directory}/current.ldif" > "${audit_directory}/current.index"
+
+function entry_of() {
+    awk -F '\037' -v key="${1}" '$1 == key { print $2 }' "${2}" | tr '\036' '\n'
+}
+
+function keys_of() {
+    awk -F '\037' '{ print $1 }' "${1}"
+}
+
+
+#-----------------------------------------------------------
+# Report
+#-----------------------------------------------------------
+
+number_of_findings=0
+
+# Refused now, or changed, in the order the baseline created them.
+while IFS= read -r key
+do
+    if ! keys_of "${audit_directory}/current.index" | grep -qxF -- "${key}"
+    then
+        number_of_findings=$((number_of_findings + 1))
+        echo "NO LONGER CREATED  ${key}"
+        echo
+        continue
+    fi
+    entry_of "${key}" "${audit_directory}/baseline.index" > "${audit_directory}/baseline.entry"
+    entry_of "${key}" "${audit_directory}/current.index" > "${audit_directory}/current.entry"
+    if ! cmp -s "${audit_directory}/baseline.entry" "${audit_directory}/current.entry"
+    then
+        number_of_findings=$((number_of_findings + 1))
+        echo "CHANGED  ${key}"
+        diff -u -L "${baseline_revision}" -L "current" \
+                "${audit_directory}/baseline.entry" "${audit_directory}/current.entry" \
+            | sed -e "s/^/  /"
+        echo
+    fi
+done < <(keys_of "${audit_directory}/baseline.index")
+
+# Anything only the current scripts create.
+while IFS= read -r key
+do
+    if ! keys_of "${audit_directory}/baseline.index" | grep -qxF -- "${key}"
+    then
+        number_of_findings=$((number_of_findings + 1))
+        echo "NEWLY CREATED  ${key}"
+        echo
+    fi
+done < <(keys_of "${audit_directory}/current.index")
+
+# Refusals say why, on standard error; only what differs is shown.
+error_output_changed=0
+if ! cmp -s "${audit_directory}/baseline.err" "${audit_directory}/current.err"
+then
+    error_output_changed=1
+    echo "ERROR OUTPUT CHANGED"
+    diff -u -L "${baseline_revision}" -L "current" \
+            "${audit_directory}/baseline.err" "${audit_directory}/current.err" \
+        | sed -e "s/^/  /"
+    echo
+fi
+
+if [[ ${number_of_findings} -eq 0 ]] && [[ ${error_output_changed} -eq 0 ]]
+then
+    echo "Every entry is created identically by ${baseline_revision} and the current scripts."
+    exit 0
+fi
+
+echo "${number_of_findings} entry finding(s) against ${baseline_revision}."
+exit 1

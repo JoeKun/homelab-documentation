@@ -11,12 +11,14 @@ ldap_create_user --domain "my_domain.tld" --uid "my_username"   \
 # Expected error output:
 
 Failed to create "uid=my_username,ou=users,ou=my_domain.tld,o=homelab".
-This entry is associated with a local mailbox because it was created
-without --mail-destination, so "john@my_other_domain.xyz" cannot be the
-mail address it publishes without also being one that it accepts mail for:
+An entry with a local mailbox, created without --mail-destination, can only
+publish an address it accepts mail for, and this one isn’t:
+  john@my_other_domain.xyz
+The addresses this entry accepts mail for are:
   my_username@my_domain.tld
   john.smith@my_domain.tld
-Add it with --mail-alias, or remove the --mail option to use the default
+It is outside my_domain.tld, so the entry can’t accept it. Give one of the
+accepted addresses with --mail, or remove the --mail option to use the default
 value of my_username@my_domain.tld for the mail attribute.
 
 # Expected LDIF:

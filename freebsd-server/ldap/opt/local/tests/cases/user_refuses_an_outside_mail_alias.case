@@ -1,0 +1,21 @@
+# The mail server looks every address up under that address’s own domain, so
+# an alias in another domain would never be found on this entry. Publishing it
+# as well would also leave a mailbox nothing can deliver to, since the
+# delivery agent for local mail only knows the entry by its published address.
+ldap_create_user --domain "my_domain.tld" --uid "amy"               \
+                 --given-name "Amy" --surname "Smith"               \
+                 --mail-alias "amy@external-domain.tld"             \
+                 --mail "amy@external-domain.tld"                   \
+                 --user-password "secret"
+
+# Expected exit status: 1
+# Expected error output:
+
+Failed to create "uid=amy,ou=users,ou=my_domain.tld,o=homelab".
+An entry only accepts mail for addresses of its own domain, my_domain.tld,
+since mail for any other domain is looked up under that domain instead.
+The following mail addresses are therefore invalid for this new entry:
+  amy@external-domain.tld
+Create a separate entry in the domain of each of these addresses instead.
+
+# Expected LDIF:

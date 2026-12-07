@@ -1,0 +1,18 @@
+# A subdomain is a domain of its own, looked up under its own name, so it is
+# not covered by the entry’s domain.
+ldap_create_user --domain "my_domain.tld" --uid "amy"               \
+                 --given-name "Amy" --surname "Smith"               \
+                 --mail-alias "amy@lists.my_domain.tld"             \
+                 --user-password "secret"
+
+# Expected exit status: 1
+# Expected error output:
+
+Failed to create "uid=amy,ou=users,ou=my_domain.tld,o=homelab".
+An entry only accepts mail for addresses of its own domain, my_domain.tld,
+since mail for any other domain is looked up under that domain instead.
+The following mail addresses are therefore invalid for this new entry:
+  amy@lists.my_domain.tld
+Create a separate entry in the domain of each of these addresses instead.
+
+# Expected LDIF:

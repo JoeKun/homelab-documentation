@@ -1,0 +1,168 @@
+#! /usr/bin/env bash
+#
+# ldap_test_harness
+#
+# Created by Joel Lopes Da Silva on 12/6/26.
+# Copyright © 2026 Joel Lopes Da Silva. All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#       http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# Sourced by ldap_run_tests and ldap_audit_entries_script, so that both run the
+# scripts under the same stubs. Nothing here contacts an LDAP server.
+
+#-----------------------------------------------------------
+# Constants
+#-----------------------------------------------------------
+
+# A hash that looks like the real thing but obviously is not. `slappasswd`
+# salts at random, so its real output differs on every run and no expected
+# output could ever match it.
+stubbed_password_hash='{CRYPT}$2a$12$SaltSaltSaltSaltSaltSaHashHashHashHashHashHashHashHas'
+
+# The user identifier the stubbed `id` reports for a socket account, so that
+# the output reads the same wherever it runs.
+stubbed_socket_account_identifier=125
+
+# The capability groups are always there on a real server, since the access
+# controls name them and the directory is created with them. Treating them as
+# present here is what lets a command be written the way it would really be
+# typed.
+ldap_test_directory_skeleton="\
+cn=service-accounts,ou=capabilities,ou=system,o=homelab \
+cn=user-authenticators,ou=capabilities,ou=system,o=homelab \
+cn=mail-routing-readers,ou=capabilities,ou=system,o=homelab \
+cn=group-membership-readers,ou=capabilities,ou=system,o=homelab \
+cn=user-profile-readers,ou=capabilities,ou=system,o=homelab"
+
+
+#-----------------------------------------------------------
+# Harness
+#-----------------------------------------------------------
+
+# The scripts locate their shared library relative to their own directory, and
+# for a script reached through a symbolic link that is where the link lives
+# rather than where the file does: bash does not resolve $0. So a directory of
+# links to them, beside a library that sources the real one and overrides the
+# few functions reaching the network, is enough to redirect them. Nothing is
+# copied, so the scripts under test are the real ones.
+#
+# Usage: ldap_create_test_harness <installation directory> <harness directory>
+function ldap_create_test_harness() {
+    local installation_directory="${1}"
+    local harness_directory="${2}"
+
+    mkdir -p "${harness_directory}/bin" "${harness_directory}/lib" "${harness_directory}/stub"
+
+    local script_path
+    for script_path in "${installation_directory}/bin/"ldap_*
+    do
+        ln -s "${script_path}" "${harness_directory}/bin/"
+    done
+
+    cat > "${harness_directory}/lib/ldap_standard_utilities" << EOF
+. "${installation_directory}/lib/ldap_standard_utilities"
+EOF
+
+    cat >> "${harness_directory}/lib/ldap_standard_utilities" << 'EOF'
+
+# Print the entries instead of adding them, and separate one call from the
+# next the way LDIF separates entries.
+function ldap_perform_standard_add() {
+    ldap_normalize_entries "${1}"
+    echo
+}
+
+# Nothing else exists unless a case says otherwise, so group creation takes the
+# branch that creates the group. A case that wants the other branch lists the
+# distinguished names it should consider present.
+function ldap_entry_exists() {
+    local distinguished_name="${1}"
+    case " ${ldap_test_directory_skeleton} ${LDAP_TEST_EXISTING_ENTRIES:-} " in
+        *" ${distinguished_name} "*)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+function ldapmodify() {
+    cat
+    echo
+}
+
+# No mapping is in place unless a case says otherwise, so a socket account
+# takes the branch that writes one.
+function ldap_socket_account_mapping_exists() {
+    local socket_identity_pattern="${1}"
+    local distinguished_name="${2}"
+    case " ${LDAP_TEST_EXISTING_SOCKET_MAPPINGS:-} " in
+        *" ${distinguished_name} "*)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+EOF
+
+    cat > "${harness_directory}/stub/slappasswd" << EOF
+#! /bin/sh
+echo '${stubbed_password_hash}'
+EOF
+    chmod +x "${harness_directory}/stub/slappasswd"
+
+    # The accounts of whichever machine runs this are not the accounts of the
+    # server, so `id` answers from a fixed list instead: every name exists but
+    # one, and root keeps the identifier that has to be refused. Only `id -u`
+    # is used.
+    cat > "${harness_directory}/stub/id" << EOF
+#! /bin/sh
+if [ -z "\${2}" ]
+then
+    echo 0
+    exit 0
+fi
+case "\${2}" in
+    "root")
+        echo 0
+        ;;
+    "no_such_account")
+        echo "id: \${2}: no such user" >&2
+        exit 1
+        ;;
+    *)
+        echo ${stubbed_socket_account_identifier}
+        ;;
+esac
+EOF
+    chmod +x "${harness_directory}/stub/id"
+}
+
+# Run a script of commands under the harness, with no terminal to prompt on.
+# Standard output is the LDIF the commands would have sent.
+#
+# Usage: ldap_run_in_test_harness <harness directory> <script>
+function ldap_run_in_test_harness() {
+    local harness_directory="${1}"
+    local script_path="${2}"
+
+    # The script runs in a shell of its own, so anything the harness library
+    # reads has to be handed to it here rather than merely defined above.
+    PATH="${harness_directory}/stub:${harness_directory}/bin:${PATH}" \
+    ldap_test_directory_skeleton="${ldap_test_directory_skeleton}" \
+    bash "${script_path}" < /dev/null
+}

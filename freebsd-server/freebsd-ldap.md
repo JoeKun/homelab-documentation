@@ -382,6 +382,8 @@ And here’s another interesting example of an entry that does need to support a
 
 Addresses given to `--mail`, `--mail-alias` and `--mail-destination` may be provided with a local part only; in that case, they are qualified with the entry’s own domain before being stored. The `ldap_create_user` script ensures that only fully qualified addresses are added to the LDAP directory.
 
+Every address an entry accepts mail for has to be in the entry’s own domain, so `ldap_create_user` refuses a `--mail-alias` in any other domain, including a subdomain: mail is always looked up under the domain it’s addressed to, so such an alias would never be found. An address for another domain belongs on an entry of its own, in that domain.
+
 ### Groups
 
 The `ldap_create_group` script can be used to create groups of two different kinds.

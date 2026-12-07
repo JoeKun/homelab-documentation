@@ -1,0 +1,20 @@
+# An address of the entry’s own domain could be accepted, so the refusal
+# suggests adding it with --mail-alias.
+ldap_create_user --domain "my_domain.tld" --uid "my_username"   \
+                 --given-name "John" --surname "Smith"          \
+                 --mail "john.smith"                            \
+                 --user-password "secret"
+
+# Expected exit status: 1
+# Expected error output:
+
+Failed to create "uid=my_username,ou=users,ou=my_domain.tld,o=homelab".
+An entry with a local mailbox, created without --mail-destination, can only
+publish an address it accepts mail for, and this one isn’t:
+  john.smith@my_domain.tld
+The addresses this entry accepts mail for are:
+  my_username@my_domain.tld
+Add it with --mail-alias, or remove the --mail option to use the default
+value of my_username@my_domain.tld for the mail attribute.
+
+# Expected LDIF:

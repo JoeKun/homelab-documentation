@@ -79,7 +79,8 @@ Options:
   --mail-alias <address>
         An additional address this entry accepts mail for. A user may have
         more than one mail alias. A bare local part is qualified with the
-        entry’s own domain.
+        entry’s own domain, and a fully qualified address has to belong to
+        the same domain provided to the --domain option.
 
   --mail-destination <address>
         Forward this entry’s mail here rather than delivering it locally.
@@ -396,6 +397,29 @@ do
     mail_local_addresses+=("$(ldap_qualified_mail_address "${mail_alias}" "${domain_name}")")
 done
 
+# Every lookup of a mail address, for delivery or for who may send from it,
+# searches the directory under that address’s own domain. An address in any
+# other domain would therefore never be found on this entry: it would neither
+# receive mail nor let the entry send from it.
+outside_addresses=()
+for mail_local_address in "${mail_local_addresses[@]}"
+do
+    if ! ldap_mail_address_is_in_domain "${mail_local_address}" "${domain_name}"
+    then
+        outside_addresses+=("${mail_local_address}")
+    fi
+done
+if [[ ${#outside_addresses[@]} -ne 0 ]]
+then
+    echo "Failed to create \"${entry_distinguished_name}\"." >&2
+    echo "An entry only accepts mail for addresses of its own domain, ${domain_name}," >&2
+    echo "since mail for any other domain is looked up under that domain instead." >&2
+    echo "The following mail addresses are therefore invalid for this new entry:" >&2
+    printf '  %s\n' "${outside_addresses[@]}" >&2
+    echo "Create a separate entry in the domain of each of these addresses instead." >&2
+    exit 1
+fi
+
 if [[ ${is_alias_only} -ne 0 ]]
 then
     # No login, so nothing that describes a person: this is an address that
@@ -459,11 +483,20 @@ else
        [[ ! " ${mail_local_addresses[*]} " == *" ${user_mail} "* ]]
     then
         echo "Failed to create \"${entry_distinguished_name}\"." >&2
-        echo "This entry is associated with a local mailbox because it was created" >&2
-        echo "without --mail-destination, so \"${user_mail}\" cannot be the" >&2
-        echo "mail address it publishes without also being one that it accepts mail for:" >&2
+        echo "An entry with a local mailbox, created without --mail-destination, can only" >&2
+        echo "publish an address it accepts mail for, and this one isn’t:" >&2
+        printf '  %s\n' "${user_mail}" >&2
+        echo "The addresses this entry accepts mail for are:" >&2
         printf '  %s\n' "${mail_local_addresses[@]}" >&2
-        echo "Add it with --mail-alias, or remove the --mail option to use the default" >&2
+        # An address of another domain can’t be accepted, as checked above,
+        # so suggesting --mail-alias for it would only lead to that refusal.
+        if ldap_mail_address_is_in_domain "${user_mail}" "${domain_name}"
+        then
+            echo "Add it with --mail-alias, or remove the --mail option to use the default" >&2
+        else
+            echo "It is outside ${domain_name}, so the entry can’t accept it. Give one of the" >&2
+            echo "accepted addresses with --mail, or remove the --mail option to use the default" >&2
+        fi
         echo "value of ${user_identifier}@${domain_name} for the mail attribute." >&2
         exit 1
     fi
