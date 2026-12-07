@@ -1,0 +1,20 @@
+# /usr/local/etc/postfix/ldap/alias_maps.cf: addresses that forward elsewhere
+
+# The connection to the LDAP server is authorized, by the identity of
+# the process making it, and thus doesn’t require a password.
+# The proxymap daemon runs as the postfix user, and an olcAuthzRegexp
+# maps that account to cn=postfix,ou=users,ou=system,o=homelab.
+server_host = ldapi://%2fvar%2frun%2fopenldap%2fldapi/
+version = 3
+bind = sasl
+sasl_mechs = EXTERNAL
+
+# A routing address is the destination for redirecting a message, and its
+# absence indicates an entry points to a local mailbox.
+#
+# The domain of the key selects the correct branch of the LDAP directory,
+# which is what keeps two domains with a user of the same name apart.
+# Postfix skips the query altogether when a key has no domain to substitute.
+search_base = ou=users,ou=%d,o=homelab
+query_filter = (&(mailLocalAddress=%s)(mailRoutingAddress=*))
+result_attribute = mailRoutingAddress

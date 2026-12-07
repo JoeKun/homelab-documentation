@@ -1,0 +1,30 @@
+# /usr/local/etc/postfix/ldap/mailbox_alias_maps.cf: aliases of a local mailbox
+
+# The connection to the LDAP server is authorized, by the identity of
+# the process making it, and thus doesn’t require a password.
+# The proxymap daemon runs as the postfix user, and an olcAuthzRegexp
+# maps that account to cn=postfix,ou=users,ou=system,o=homelab.
+server_host = ldapi://%2fvar%2frun%2fopenldap%2fldapi/
+version = 3
+bind = sasl
+sasl_mechs = EXTERNAL
+
+# A person accepts mail at every one of their mailLocalAddress values, but
+# Dovecot knows them by the single canonical address in mail, and delivers to
+# the mailbox named by it. So an alias is rewritten to that canonical address
+# here, before the message is handed over.
+#
+# Two guards, in the order they appear:
+#
+#  - (mail=*@%d) keeps the rewrite inside the domain the mail was addressed
+#    to. Without it, an entry with a mailbox whose mail value is in another
+#    domain would have its aliases rewritten there, and its local mail would
+#    leave the server. With it, such aliases reach Dovecot unrewritten, and
+#    bounce as unknown users instead. ldap_create_user never creates such an
+#    entry, so this only guards against one edited by hand.
+#
+#  - (!(mail=%s)) stops the canonical address from being rewritten to itself,
+#    which Postfix would follow as a mail forwarding loop.
+search_base = ou=users,ou=%d,o=homelab
+query_filter = (&(mailLocalAddress=%s)(!(mailRoutingAddress=*))(mail=*@%d)(!(mail=%s)))
+result_attribute = mail

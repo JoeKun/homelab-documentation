@@ -1,0 +1,21 @@
+# /usr/local/etc/postfix/ldap/mailbox_maps.cf: addresses delivered locally
+
+# The connection to the LDAP server is authorized, by the identity of
+# the process making it, and thus doesn’t require a password.
+# The proxymap daemon runs as the postfix user, and an olcAuthzRegexp
+# maps that account to cn=postfix,ou=users,ou=system,o=homelab.
+server_host = ldapi://%2fvar%2frun%2fopenldap%2fldapi/
+version = 3
+bind = sasl
+sasl_mechs = EXTERNAL
+
+# The exact complement of alias_maps.cf: an entry with no routing address has
+# a local mailbox.
+#
+# The result value is never used. virtual_transport hands the message to
+# Dovecot over LMTP, which resolves the recipient itself, so all Postfix wants
+# from this map is a hit. This returns mail because it only has a single value
+# whereas there might be several mailLocalAddress attributes.
+search_base = ou=users,ou=%d,o=homelab
+query_filter = (&(mailLocalAddress=%s)(!(mailRoutingAddress=*)))
+result_attribute = mail

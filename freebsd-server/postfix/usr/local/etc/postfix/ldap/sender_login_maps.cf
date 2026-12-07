@@ -1,0 +1,20 @@
+# /usr/local/etc/postfix/ldap/sender_login_maps.cf: who may send as an address
+
+# The connection to the LDAP server is authorized, by the identity of
+# the process making it, and thus doesn’t require a password.
+# The proxymap daemon runs as the postfix user, and an olcAuthzRegexp
+# maps that account to cn=postfix,ou=users,ou=system,o=homelab.
+server_host = ldapi://%2fvar%2frun%2fopenldap%2fldapi/
+version = 3
+bind = sasl
+sasl_mechs = EXTERNAL
+
+# An authenticated user may send from any address their entry accepts mail
+# for. The login name is the canonical address in mail, which Dovecot checks
+# the password against, so that is what each address maps to.
+#
+# Entries that can’t log in aren’t filtered out here: since nobody can log in
+# as them, nobody can send from their addresses either.
+search_base = ou=users,ou=%d,o=homelab
+query_filter = (mailLocalAddress=%s)
+result_attribute = mail

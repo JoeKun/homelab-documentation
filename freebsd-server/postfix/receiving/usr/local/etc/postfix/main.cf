@@ -1,0 +1,259 @@
+# /usr/local/etc/postfix/main.cf: Postfix configuration for receiving and submitting mail
+
+# This stage of the configuration receives mail from the internet for the
+# domains in the LDAP directory, delivers it into Dovecot’s mailboxes over
+# LMTP, and accepts mail from authenticated users on the submission ports.
+# All outbound mail still leaves through the mail relay.
+# Later stages of the setup replace this file with a copy of their own.
+
+#-----------------------------------------------------------
+# General options
+#-----------------------------------------------------------
+
+# Use the safer defaults introduced up to this version of Postfix.
+compatibility_level = 3.11
+
+
+#-----------------------------------------------------------
+# Installation paths and ownership
+#-----------------------------------------------------------
+
+# These settings correspond to the default values set by the FreeBSD package.
+
+mail_owner = postfix
+setgid_group = maildrop
+
+queue_directory = /var/spool/postfix
+command_directory = /usr/local/sbin
+daemon_directory = /usr/local/libexec/postfix
+data_directory = /var/db/postfix
+meta_directory = /usr/local/libexec/postfix
+shlib_directory = /usr/local/lib/postfix
+
+sendmail_path = /usr/local/sbin/sendmail
+newaliases_path = /usr/local/bin/newaliases
+mailq_path = /usr/local/bin/mailq
+
+html_directory = /usr/local/share/doc/postfix
+manpage_directory = /usr/local/share/man
+sample_directory = /usr/local/etc/postfix
+readme_directory = /usr/local/share/doc/postfix
+
+
+#-----------------------------------------------------------
+# Identity
+#-----------------------------------------------------------
+
+# myhostname and myorigin are deliberately left to their defaults. myhostname
+# is the machine’s own fully qualified host name, and myorigin follows it, so
+# system mail leaves as root@my_server.my_domain.tld.
+
+# Accept mail for this machine’s own name, for localhost, and for the mail
+# relay’s host name, whose system mail bounces back here; mail for root at
+# either host follows the aliases below. The domains in the LDAP directory
+# are virtual domains, configured further down.
+mydestination = $myhostname, localhost.$mydomain, localhost, my_vps.$mydomain
+
+
+#-----------------------------------------------------------
+# Network
+#-----------------------------------------------------------
+
+# Only processes on this machine are trusted without authenticating.
+mynetworks_style = host
+
+# Listen on public addresses: port 25 for mail from other servers, and
+# the submission ports for mail clients.
+inet_interfaces = all
+
+# Use IPv4 only. Setting this explicitly also stops the package from adding
+# it on every upgrade, which would replace this symbolic link with a file.
+inet_protocols = ipv4
+
+
+#-----------------------------------------------------------
+# Local delivery
+#-----------------------------------------------------------
+
+# FreeBSD’s own aliases come first, mapping most system accounts to root,
+# then ours, which adds a few local aliases including the one that specifies
+# where mail for root goes.
+# Using default_database_type rather than naming a type keeps this file valid
+# whichever database types the package was built with.
+alias_maps = $default_database_type:/etc/mail/aliases
+             $default_database_type:/usr/local/etc/mail/aliases
+alias_database = $alias_maps
+
+# Don’t notify logged-in users of new mail through comsat.
+biff = no
+
+
+#-----------------------------------------------------------
+# Virtual domains
+#-----------------------------------------------------------
+
+# Every lookup goes through proxymap, which keeps a few connections to the
+# LDAP directory open instead of one per process.
+# Each map binds as the postfix account over the Unix socket, so none of
+# them holds a password.
+
+# Domains whose mail is delivered into mailboxes here, and domains whose
+# addresses all forward elsewhere. A domain is never in both.
+# srs.my_domain.tld only receives bounces for forwarded mail, which PostSRSd
+# turns back into the original sender; see the sender rewriting section below.
+# TODO: confirm that a bounce to an SRS address passes recipient validation,
+# since the address itself is in none of these tables.
+virtual_mailbox_domains = proxy:ldap:/usr/local/etc/postfix/ldap/mailbox_domains.cf
+virtual_alias_domains = proxy:ldap:/usr/local/etc/postfix/ldap/alias_domains.cf
+                        srs.my_domain.tld
+
+# Addresses that forward elsewhere, then aliases of a local mailbox, which
+# are rewritten to the mailbox’s canonical address.
+virtual_alias_maps = proxy:ldap:/usr/local/etc/postfix/ldap/alias_maps.cf
+                     proxy:ldap:/usr/local/etc/postfix/ldap/mailbox_alias_maps.cf
+
+# Addresses with a local mailbox, all delivered to Dovecot over LMTP.
+virtual_mailbox_maps = proxy:ldap:/usr/local/etc/postfix/ldap/mailbox_maps.cf
+virtual_transport = lmtp:unix:private/dovecot-lmtp
+
+# my_username+whatever@my_domain.tld is delivered to my_username@my_domain.tld.
+# TODO: confirm that Dovecot strips the extension over LMTP, and delivers
+# into the inbox rather than refusing the recipient.
+recipient_delimiter = +
+
+# About 50 MB, well above the 10 MB default, for attachments.
+message_size_limit = 51200000
+
+
+#-----------------------------------------------------------
+# Inbound TLS
+#-----------------------------------------------------------
+
+# Offer encryption on port 25 without requiring it, since a server on the
+# internet may not support it.
+# The submission ports, on the other hand, require it.
+smtpd_tls_cert_file = /usr/local/etc/ssl/certs/my_domain.tld_wildcard.pem
+smtpd_tls_key_file = /usr/local/etc/ssl/private/my_domain.tld_wildcard.key
+smtpd_tls_security_level = may
+smtpd_tls_received_header = yes
+smtpd_tls_loglevel = 1
+
+# Never accept a password over an unencrypted connection.
+smtpd_tls_auth_only = yes
+
+
+#-----------------------------------------------------------
+# Authentication of mail clients
+#-----------------------------------------------------------
+
+# Passwords are checked by Dovecot, through its socket in the queue directory.
+# Authentication stays off by default in this main.cf file, and only the
+# submission entries in master.cf turn it on, so that port 25 never offers it.
+smtpd_sasl_type = dovecot
+smtpd_sasl_path = private/auth
+
+# Mapping for sender’s login to their addresses, used to enforce that so that
+# an authenticated user can only send from their own addresses.
+# See the sender restrictions below.
+smtpd_sender_login_maps = proxy:ldap:/usr/local/etc/postfix/ldap/sender_login_maps.cf
+
+
+#-----------------------------------------------------------
+# Restrictions on incoming mail
+#-----------------------------------------------------------
+
+# Every list starts by exempting processes on this machine and authenticated
+# users, so that the same lists serve port 25 and the submission ports.
+# Postfix evaluates them all at the RCPT TO command, once it knows who the
+# client is and whom the mail is for.
+
+# Relay only for authenticated users; accept anything else only for our
+# own domains. This is essential to avoid this server being an open relay,
+# which would invite abuse by spammers.
+smtpd_relay_restrictions = permit_mynetworks
+                           permit_sasl_authenticated
+                           reject_unauth_destination
+
+# Refuse a client with no reverse DNS record at all, which legitimate
+# mail servers have.
+smtpd_client_restrictions = permit_mynetworks
+                            permit_sasl_authenticated
+                            reject_unknown_reverse_client_hostname
+
+# Require a greeting naming a fully qualified host.
+smtpd_helo_required = yes
+smtpd_helo_restrictions = permit_mynetworks
+                          permit_sasl_authenticated
+                          reject_invalid_helo_hostname
+                          reject_non_fqdn_helo_hostname
+
+# An authenticated user sending from an address that isn’t theirs is refused
+# first, before being exempted from the rest, which refuses senders whose
+# domain can’t receive a reply. Unauthenticated mail on port 25 isn’t checked
+# for ownership: forged senders are a matter for SPF and DMARC.
+# TODO: confirm that a login typed in capitals still matches, and that
+# a plus extension such as my_username+whatever@my_domain.tld is accepted.
+smtpd_sender_restrictions = reject_authenticated_sender_login_mismatch
+                            permit_mynetworks
+                            permit_sasl_authenticated
+                            reject_non_fqdn_sender
+                            reject_unknown_sender_domain
+
+# Refuse clients that send commands before the server has answered.
+smtpd_data_restrictions = reject_unauth_pipelining
+
+# Don’t let a client probe which addresses exist.
+disable_vrfy_command = yes
+
+
+#-----------------------------------------------------------
+# Sender rewriting for forwarded mail
+#-----------------------------------------------------------
+
+# Mail forwarded to an external address keeps its original sender, which
+# the mail relay refuses, and which would fail SPF checks at the destination
+# anyway.
+# To solve this problem, PostSRSd rewrites such a sender to an address under
+# srs.my_domain.tld, and turns bounces sent to that address back into the
+# original sender.
+#
+# Only mail arriving on port 25 is rewritten. The submission ports and pickup
+# hand their mail to cleanup-no-srs in master.cf, which turns the sender
+# rewriting off, since their senders are always ours: a logged-in user may
+# only send from their own addresses, as the sender restrictions above
+# enforce, and pickup carries system mail.
+
+# Rewrite the sender of mail from outside; the socket path is relative to
+# the queue directory.
+# Postfix rewrites it before knowing whether the mail is forwarded, so mail
+# delivered to a local mailbox also gets an SRS Return-Path;
+# but its From header is left intact.
+sender_canonical_maps = socketmap:unix:srs:forward
+sender_canonical_classes = envelope_sender
+
+# Bounces sent to an SRS address go back to the original sender.
+recipient_canonical_maps = socketmap:unix:srs:reverse
+recipient_canonical_classes = envelope_recipient, header_recipient
+
+
+#-----------------------------------------------------------
+# Outbound mail
+#-----------------------------------------------------------
+
+# All mail for other machines goes through a mail relay on port 465,
+# with implicit TLS. The brackets skip the MX lookup: mail-relay is
+# an address record, not a mail exchanger.
+relayhost = [mail-relay.my_domain.tld]:465
+smtp_tls_wrappermode = yes
+
+# Insist on encryption, and on a certificate matching the relay’s name,
+# so that the client certificate below is never presented to an impostor.
+# Certificates are checked against the base system’s trust store.
+smtp_tls_security_level = secure
+smtp_tls_CApath = /etc/ssl/certs
+smtp_tls_loglevel = 1
+
+# A dedicated, long-lived, self-signed certificate, used for nothing else,
+# which the relay recognizes by the fingerprint of its public key.
+smtp_tls_cert_file = /usr/local/etc/ssl/certs/postfix-relay-client.pem
+smtp_tls_key_file = /usr/local/etc/ssl/private/postfix-relay-client.key
