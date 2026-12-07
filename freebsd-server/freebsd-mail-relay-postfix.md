@@ -109,8 +109,8 @@ inet_interfaces = all
 `my_vps` presents its wildcard certificate, asks every client for a certificate of its own, and relays only for a client whose public key fingerprint is listed in `relay_clientcerts`.
 
 ```
-smtpd_tls_cert_file = /usr/local/etc/ssl/certs/my_domain.tld_wildcard.pem
-smtpd_tls_key_file = /usr/local/etc/ssl/private/my_domain.tld_wildcard.key
+smtpd_tls_cert_file = /usr/local/etc/ssl/certs/${mydomain}_wildcard.pem
+smtpd_tls_key_file = /usr/local/etc/ssl/private/${mydomain}_wildcard.key
 
 smtpd_tls_ask_ccert = yes
 smtpd_tls_fingerprint_digest = sha256
@@ -120,9 +120,7 @@ smtpd_relay_restrictions = permit_tls_clientcerts,
                            reject
 ```
 
-Manually edit the two paths in `smtpd_tls_cert_file` and `smtpd_tls_key_file` to point at your own certificate; they map closely to what you get with Let’s Encrypt following [the guide on SSL/TLS certificates](freebsd-ssl-tls-lets-encrypt.md#create-symbolic-links-to-certificate-in-usrlocaletcssl). [^4]
-
-[^4]: For such private edits to configuration files used from the `homelab-documentation` repository with a symbolic link, please consider following the recommended approach for [private configuration tweaks on a dedicated branch](freebsd-private-configuration-tweaks.md#create-a-machine-specific-branch).
+Make sure the two paths in `smtpd_tls_cert_file` and `smtpd_tls_key_file` point at your own certificate; they map closely to what you get with Let’s Encrypt following [the guide on SSL/TLS certificates](freebsd-ssl-tls-lets-encrypt.md#create-symbolic-links-to-certificate-in-usrlocaletcssl).
 
 `permit_tls_clientcerts` only compares fingerprints, so it accepts `my_server`’s self-signed certificate even though it’s not recognized by any certificate authority.
 
@@ -151,13 +149,13 @@ Create a symbolic link to the [list of allowed client certificates](postfix/vps-
 # ln -s ../../../../homelab-documentation/freebsd-server/postfix/vps-relay/usr/local/etc/postfix/relay_clientcerts
 ```
 
-Replace the placeholder fingerprint with the one you printed on `my_server`.
+Replace the placeholder fingerprint with the one you printed on `my_server`. [^4]
+
+[^4]: For such private edits to configuration files used from the `homelab-documentation` repository with a symbolic link, please consider following the recommended approach for [private configuration tweaks on a dedicated branch](freebsd-private-configuration-tweaks.md#create-a-machine-specific-branch).
 
 ```
 ab:cd:ef:01:23:45:67:89:ab:cd:ef:01:23:45:67:89:ab:cd:ef:01:23:45:67:89:ab:cd:ef:01:23:45:67:89 my_server.my_domain.tld
 ```
-
-If you would like to keep track of this kind of private edit to configuration files, you may want to consider [creating a dedicated branch containing your private tweaks](freebsd-private-configuration-tweaks.md).
 
 ### Allowed senders
 
@@ -253,11 +251,11 @@ Point the symbolic link to the main configuration file at [the copy for relayed 
 It’s identical to the system mail configuration, apart from its outbound mail section. All mail for other machines goes to the relay, on port 465, with implicit TLS; the brackets tell Postfix to connect to `mail-relay.my_domain.tld` itself, instead of looking up its `MX` records.
 
 ```
-relayhost = [mail-relay.my_domain.tld]:465
+relayhost = [mail-relay.$mydomain]:465
 smtp_tls_wrappermode = yes
 ```
 
-Manually edit the mail relay host name in `relayhost` to use your own domain. [^4]
+This assumes the mail relay is named `mail-relay` in the same domain as this machine; edit it if yours isn’t.
 
 Postfix requires a certificate valid for that name, checked against the base system’s trust store, and presents its own client certificate.
 

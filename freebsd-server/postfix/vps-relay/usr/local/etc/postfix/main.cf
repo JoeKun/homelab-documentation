@@ -104,8 +104,8 @@ smtp_tls_loglevel = 1
 
 # The certificate verified by relay clients, under the name
 # mail-relay.my_domain.tld, which is covered by the wildcard certificate.
-smtpd_tls_cert_file = /usr/local/etc/ssl/certs/my_domain.tld_wildcard.pem
-smtpd_tls_key_file = /usr/local/etc/ssl/private/my_domain.tld_wildcard.key
+smtpd_tls_cert_file = /usr/local/etc/ssl/certs/${mydomain}_wildcard.pem
+smtpd_tls_key_file = /usr/local/etc/ssl/private/${mydomain}_wildcard.key
 smtpd_tls_loglevel = 1
 
 # Ask every client for a certificate, and recognize relay clients by the

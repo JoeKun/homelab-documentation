@@ -91,7 +91,7 @@ biff = no
 # All mail for other machines goes through a mail relay on port 465,
 # with implicit TLS. The brackets skip the MX lookup: mail-relay is
 # an address record, not a mail exchanger.
-relayhost = [mail-relay.my_domain.tld]:465
+relayhost = [mail-relay.$mydomain]:465
 smtp_tls_wrappermode = yes
 
 # Insist on encryption, and on a certificate matching the relay’s name,
