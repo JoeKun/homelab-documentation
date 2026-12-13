@@ -1,0 +1,16 @@
+# /usr/local/etc/postfix/ldap/mailbox_domains.cf: domains holding mailboxes
+
+# The connection to the LDAP server is authorized, by the identity of
+# the process making it, and thus doesn’t require a password.
+# The proxymap daemon runs as the postfix user, and an olcAuthzRegexp
+# maps that account to cn=postfix,ou=users,ou=system,o=homelab.
+server_host = ldapi://%2fvar%2frun%2fopenldap%2fldapi/
+version = 3
+bind = sasl
+sasl_mechs = EXTERNAL
+
+# A domain entry carries its name whole in associatedDomain, and says what may
+# be done with its mail by carrying a marker class for virtual mailbox domains.
+search_base = o=homelab
+query_filter = (&(associatedDomain=%s)(objectClass=virtualMailboxDomain))
+result_attribute = associatedDomain
