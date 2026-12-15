@@ -98,7 +98,7 @@ Then build your packages again.
 ```console
 # poudriere bulk \
     -j my_poudriere-arm64-15-1 \
-    -p 2026Q3 \
+    -p 2026Q4 \
     -f /usr/local/etc/poudriere.d/pkglist
 ```
 
