@@ -295,7 +295,7 @@ EOF
 Finally force reinstalling all the current packages from our own private package repository.
 
 ```console
-# pkg upgrade -f
+# pkg upgrade -r my_poudriere -f
 ```
 
 
@@ -409,6 +409,18 @@ Once the build is complete, set up a symbolic link for the current set of quarte
 ```console
 # cd /usr/local/poudriere/data/packages
 # ln -s my_poudriere-arm64-15-2-2026Q4 my_poudriere-arm64-15-2-quarterly
+```
+
+Back on your main FreeBSD machine, `my_server`, upgrade to the latest version of FreeBSD, and update the URL of the private package repository `my_poudriere`, which should look as follows.
+
+```
+    url: "file:///var/poudriere/packages/my_poudriere-arm64-15-2-quarterly",
+```
+
+Then, force reinstalling all the current packages from our own private package repository.
+
+```console
+# pkg upgrade -r my_poudriere -f
 ```
 
 Assuming the new packages built using the new jail are satisfactory, you may want to clean up existing packages, distribution files and logs associated with the old jail.
