@@ -182,13 +182,13 @@ URL_BASE=http://pkg.my_domain.tld
 
 ## Set up build environment for `poudriere`
 
-Create a dedicated jail for `poudriere` to build binary packages for the `arm64` architecture, for the `15.1-RELEASE` version of FreeBSD.
+Create a dedicated jail for `poudriere` to build binary packages for the `arm64` architecture, for the `15.2-RELEASE` version of FreeBSD.
 
 ```console
 # poudriere jail -c \
-    -j my_poudriere-arm64-15-1 \
+    -j my_poudriere-arm64-15-2 \
     -v 15 \
-    -m pkgbase=base_release_1 \
+    -m pkgbase=base_release_2 \
     -U https://pkg.freebsd.org/
 ```
 
@@ -238,7 +238,7 @@ Start an initial build using the `bulk` command.
 
 ```console
 # poudriere bulk \
-    -j my_poudriere-arm64-15-1 \
+    -j my_poudriere-arm64-15-2 \
     -p 2026Q4 \
     -f /usr/local/etc/poudriere.d/pkglist
 ```
@@ -247,7 +247,7 @@ Once the build is complete, set up a symbolic link for the current set of quarte
 
 ```console
 # cd /usr/local/poudriere/data/packages
-# ln -s my_poudriere-arm64-15-1-2026Q4 my_poudriere-arm64-15-1-quarterly
+# ln -s my_poudriere-arm64-15-2-2026Q4 my_poudriere-arm64-15-2-quarterly
 ```
 
 
@@ -284,7 +284,7 @@ Then enable using our own private package repository.
 # /usr/local/etc/pkg/repos/my_poudriere.conf
 
 my_poudriere: {
-    url: "file:///var/poudriere/packages/my_poudriere-arm64-15-1-quarterly",
+    url: "file:///var/poudriere/packages/my_poudriere-arm64-15-2-quarterly",
     signature_type: "pubkey",
     pubkey: "/usr/local/etc/ssl/certs/my_poudriere.cert",
     enabled: yes
@@ -304,7 +304,7 @@ Finally force reinstalling all the current packages from our own private package
 On the `my_poudriere` virtual machine, update the jail and both of the ports trees.
 
 ```console
-# poudriere jail -j my_poudriere-arm64-15-1 -u
+# poudriere jail -j my_poudriere-arm64-15-2 -u
 # poudriere ports -u
 # poudriere ports -p 2026Q4 -u
 ```
@@ -313,7 +313,7 @@ Build packages for updated ports.
 
 ```console
 # poudriere bulk \
-    -j my_poudriere-arm64-15-1 \
+    -j my_poudriere-arm64-15-2 \
     -p 2026Q4 \
     -f /usr/local/etc/poudriere.d/pkglist
 ```
@@ -373,7 +373,7 @@ And start building again.
 
 ```console
 # poudriere bulk \
-    -j my_poudriere-arm64-15-1 \
+    -j my_poudriere-arm64-15-2 \
     -p 2026Q4 \
     -f /usr/local/etc/poudriere.d/pkglist
 ```
@@ -383,15 +383,15 @@ And start building again.
 
 Following the release of a new version of FreeBSD, you’ll need to create a new jail and rebuild your packages with `poudriere`.
 
-First, upgrade your `my_poudriere` virtual machine to the latest version of FreeBSD, following [the official upgrading instructions](https://www.freebsd.org/releases/15.1R/upgrading/).
+First, upgrade your `my_poudriere` virtual machine to the latest version of FreeBSD, following [the official upgrading instructions](https://www.freebsd.org/releases/15.2R/upgrading/).
 
-After successfully rebooting onto the new version of FreeBSD, create a new dedicated jail for `poudriere` to build binary packages for the `arm64` architecture, for the `15.1-RELEASE` version of FreeBSD.
+After successfully rebooting onto the new version of FreeBSD, create a new dedicated jail for `poudriere` to build binary packages for the `arm64` architecture, for the `15.2-RELEASE` version of FreeBSD.
 
 ```console
 # poudriere jail -c \
-    -j my_poudriere-arm64-15-1 \
+    -j my_poudriere-arm64-15-2 \
     -v 15 \
-    -m pkgbase=base_release_1 \
+    -m pkgbase=base_release_2 \
     -U https://pkg.freebsd.org/
 ```
 
@@ -399,7 +399,7 @@ Build packages using your new jail.
 
 ```console
 # poudriere bulk \
-    -j my_poudriere-arm64-15-1 \
+    -j my_poudriere-arm64-15-2 \
     -p 2026Q4 \
     -f /usr/local/etc/poudriere.d/pkglist
 ```
@@ -408,32 +408,32 @@ Once the build is complete, set up a symbolic link for the current set of quarte
 
 ```console
 # cd /usr/local/poudriere/data/packages
-# ln -s my_poudriere-arm64-15-1-2026Q4 my_poudriere-arm64-15-1-quarterly
+# ln -s my_poudriere-arm64-15-2-2026Q4 my_poudriere-arm64-15-2-quarterly
 ```
 
 Assuming the new packages built using the new jail are satisfactory, you may want to clean up existing packages, distribution files and logs associated with the old jail.
 
 ```console
-# poudriere pkgclean -A -j my_poudriere-arm64-15-0 -p 2026Q4
-# poudriere logclean -j my_poudriere-arm64-15-0 -p 2026Q4 -a
+# poudriere pkgclean -A -j my_poudriere-arm64-15-1 -p 2026Q4
+# poudriere logclean -j my_poudriere-arm64-15-1 -p 2026Q4 -a
 ```
 
 Then, you can delete the old jail itself.
 
 ```console
-# poudriere jail -d -j my_poudriere-arm64-15-0
+# poudriere jail -d -j my_poudriere-arm64-15-1
 ```
 
 Lastly, there are a number of other small artifacts associated with that old jail that can also be removed manually.
 
 ```console
 # cd /usr/local/poudriere/data
-# rm -R -f packages/my_poudriere-arm64-15-0-2026Q4
-# rm -f packages/my_poudriere-arm64-15-0-quarterly
+# rm -R -f packages/my_poudriere-arm64-15-1-2026Q4
+# rm -f packages/my_poudriere-arm64-15-1-quarterly
 
 # cd /var/run/poudriere
-# rm -f lock-poudriere-shared-jail_start_my_poudriere-arm64-15-0-2026Q4.flock
-# rm -f lock-poudriere-shared-jail_start_my_poudriere-arm64-15-0-2026Q4.pid
+# rm -f lock-poudriere-shared-jail_start_my_poudriere-arm64-15-1-2026Q4.flock
+# rm -f lock-poudriere-shared-jail_start_my_poudriere-arm64-15-1-2026Q4.pid
 ```
 
 
@@ -458,7 +458,7 @@ Then start building packages from this new quarterly branch.
 
 ```console
 # poudriere bulk \
-    -j my_poudriere-arm64-15-1 \
+    -j my_poudriere-arm64-15-2 \
     -p 2027Q1 \
     -f /usr/local/etc/poudriere.d/pkglist
 ```
@@ -467,16 +467,16 @@ Once the build is complete, update the symbolic link for the current set of quar
 
 ```console
 # cd /usr/local/poudriere/data/packages
-# rm -f my_poudriere-arm64-15-1-quarterly
-# ln -s my_poudriere-arm64-15-1-2027Q1 my_poudriere-arm64-15-1-quarterly
+# rm -f my_poudriere-arm64-15-2-quarterly
+# ln -s my_poudriere-arm64-15-2-2027Q1 my_poudriere-arm64-15-2-quarterly
 ```
 
 Assuming the new packages built from the new quarterly ports branch are satisfactory, you may want to clean up existing packages, distribution files and logs associated with that old ports tree.
 
 ```console
-# poudriere pkgclean -A -j my_poudriere-arm64-15-1 -p 2026Q4
+# poudriere pkgclean -A -j my_poudriere-arm64-15-2 -p 2026Q4
 # poudriere distclean -p 2026Q4 -f /usr/local/etc/poudriere.d/pkglist
-# poudriere logclean -j my_poudriere-arm64-15-1 -p 2026Q4 -a
+# poudriere logclean -j my_poudriere-arm64-15-2 -p 2026Q4 -a
 ```
 
 Then, the old ports tree itself can be removed.
@@ -489,13 +489,13 @@ Lastly, there are a number of other small artifacts associated with that old por
 
 ```console
 # cd /usr/local/poudriere/data
-# rm -R -f packages/my_poudriere-arm64-15-1-2026Q4
-# rmdir cache/my_poudriere-arm64-15-1-2026Q4
-# rmdir .m/my_poudriere-arm64-15-1-2026Q4
+# rm -R -f packages/my_poudriere-arm64-15-2-2026Q4
+# rmdir cache/my_poudriere-arm64-15-2-2026Q4
+# rmdir .m/my_poudriere-arm64-15-2-2026Q4
 
 # cd /var/run/poudriere
-# rm -f lock-poudriere-shared-json_jail_my_poudriere-arm64-15-1-2026Q4.flock
-# rm -f lock-poudriere-shared-json_jail_my_poudriere-arm64-15-1-2026Q4.pid
-# rm -f lock-poudriere-shared-jail_start_my_poudriere-arm64-15-1-2026Q4.flock
-# rm -f lock-poudriere-shared-jail_start_my_poudriere-arm64-15-1-2026Q4.pid
+# rm -f lock-poudriere-shared-json_jail_my_poudriere-arm64-15-2-2026Q4.flock
+# rm -f lock-poudriere-shared-json_jail_my_poudriere-arm64-15-2-2026Q4.pid
+# rm -f lock-poudriere-shared-jail_start_my_poudriere-arm64-15-2-2026Q4.flock
+# rm -f lock-poudriere-shared-jail_start_my_poudriere-arm64-15-2-2026Q4.pid
 ```
