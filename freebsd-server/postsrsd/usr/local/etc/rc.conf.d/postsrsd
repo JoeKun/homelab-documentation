@@ -1,0 +1,4 @@
+# /usr/local/etc/rc.conf.d/postsrsd: system configuration for postsrsd
+
+postsrsd_enable="YES"
+

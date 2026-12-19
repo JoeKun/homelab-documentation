@@ -57,3 +57,4 @@ If you suspect there may be an unspecified prerequisite in any of these document
  23. [Outbound mail relay with Postfix on FreeBSD](freebsd-mail-relay-postfix.md)
  24. [Mailboxes with Dovecot on FreeBSD](freebsd-mailboxes-dovecot.md)
  25. [Receiving and submitting mail with Postfix on FreeBSD](freebsd-receiving-and-submitting-mail-postfix.md)
+ 26. [Forwarding mail to external addresses with PostSRSd on FreeBSD](freebsd-mail-forwarding-postsrsd.md)

@@ -147,8 +147,8 @@ smtpd_tls_auth_only = yes
 smtpd_sasl_type = dovecot
 smtpd_sasl_path = private/auth
 
-# Mapping for sender’s login to their addresses, used to enforce that so that
-# an authenticated user can only send from their own addresses.
+# Maps each login to the addresses its user may send from, so that an
+# authenticated user can only send from their own addresses.
 # See the sender restrictions below.
 smtpd_sender_login_maps = proxy:ldap:/usr/local/etc/postfix/ldap/sender_login_maps.cf
 

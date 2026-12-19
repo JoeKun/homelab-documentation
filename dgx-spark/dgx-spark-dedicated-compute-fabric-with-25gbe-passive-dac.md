@@ -4,7 +4,7 @@ For a small homelab that uses a disaggregation approach for GPU compute, you may
 
 This guide will show you how to establish an inexpensive, persistent, and medium-speed (25 Gb/s) link using a passive Direct Attach Copper (DAC) cable between a virtualization/storage server and an NVIDIA GB10 Grace Blackwell based workstation similar to the NVIDIA DGX Spark.
 
-## Tradeoffs between Direct Attach Copper solution and optimized network switch based approach
+## Trade-offs between Direct Attach Copper solution and optimized network switch based approach
 
 While 25 Gb/s is a much lower speed than what the ConnectX-7 NIC in the Spark can achieve, this approach can be a good fit as a starting point if the virtualization/storage server already has a built-in NIC with SFP28 cages for 25 Gb/s networking, and you’re not ready to devote one of the precious PCIe slots on your server motherboard to a very fast NIC.
 
