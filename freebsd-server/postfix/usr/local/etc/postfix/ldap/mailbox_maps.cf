@@ -10,6 +10,7 @@ bind = sasl
 sasl_mechs = EXTERNAL
 
 # An entry with no routing address has a local mailbox.
+# This is the exact complement of alias_maps.cf.
 #
 # The result value is never used. virtual_transport hands the message to
 # Dovecot over LMTP, which resolves the recipient itself, so all Postfix wants
