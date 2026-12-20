@@ -17,7 +17,7 @@ This is the third step of a multi-part mail server setup series. Whereas this gu
 
 **Passwords never leave the directory.** Dovecot checks a password by binding to the LDAP directory as that person, since Dovecot’s own service account for LDAP can’t actually read anyone’s password hash.
 
-**A single configuration file.** The `homelab-documentation` repository ships one complete `dovecot.conf`, used through a symbolic link. Later guides in the series add small fragments of their own alongside it. The only file that stays local is the one holding the password of Dovecot’s service account for LDAP.
+**A single configuration file.** The `homelab-documentation` repository ships one complete `dovecot.conf`, used through a symbolic link. Later guides in the series add small fragments of their own alongside it. Dovecot connects to the LDAP directory over its Unix socket, so no password needs to be stored on the machine.
 
 **Encrypted connections only.** Mail clients reach Dovecot over IMAP with implicit TLS, on port 993; it’s the only port this guide opens in the firewall.
 
@@ -84,26 +84,16 @@ Then create the directory for the mailboxes.
 
 ## Create Dovecot’s service account in the LDAP directory
 
-Create a service account for Dovecot, allowed to find people’s entries and to check their passwords, as shown in the [LDAP guide](freebsd-ldap.md#service-accounts). The script prompts for the account’s password.
+Create a service account for Dovecot, allowed to find people’s entries and to check their passwords, as shown in the [LDAP guide](freebsd-ldap.md#service-accounts).
 
 ```console
 # ldap_create_user --system --cn "dovecot"                          \
+                   --socket-account "dovecot"                       \
                    --capability "user-authenticators"               \
                    --capability "mail-routing-readers"
 ```
 
-Dovecot connects to the directory over the network rather than over its Unix socket, so this account needs a password. Store it in a file only `root` can read.
-
-```console
-# install -m 0600 /dev/null /usr/local/etc/dovecot/ldap-password
-# vim /usr/local/etc/dovecot/ldap-password
-```
-
-It’s important to remove any trailing newline in this file, which you can do easily with this `perl` command.
-
-```console
-# perl -pi -e 'chomp if eof' /usr/local/etc/dovecot/ldap-password
-```
+Dovecot connects to the directory over its Unix socket, as the `dovecot` system account, so this service account has no password: `--socket-account` maps the `dovecot` system account onto it.
 
 
 ## Configure Dovecot
@@ -125,13 +115,11 @@ mail_home = /var/mail/virtual/%{user | domain}/%{user | username}
 mail_path = ~/mail
 ```
 
-Dovecot connects to the LDAP directory with StartTLS, as its service account, with the password from the file created above.
+Dovecot connects to the LDAP directory over its Unix socket, and authenticates with SASL `EXTERNAL`, as the system account its authentication process runs as, which the directory maps to the service account created above.
 
 ```
-ldap_uris = ldap://my_server.my_domain.tld
-ldap_starttls = yes
-ldap_auth_dn = cn=dovecot,ou=users,ou=system,o=homelab
-ldap_auth_dn_password = </usr/local/etc/dovecot/ldap-password
+ldap_uris = ldapi://%2fvar%2frun%2fopenldap%2fldapi/
+ldap_auth_sasl_mechanisms = EXTERNAL
 ```
 
 Passwords are checked by binding as the person logging in. Entries with a local mailbox can log in, and so can accounts that only submit mail, such as a scanner.
@@ -156,7 +144,7 @@ People log in with their `mail` address, and only that one: an alias, or the ent
 
 [^3]: The name of a mailbox follows the `mail` address, so changing someone’s `mail` address later moves them to a new, empty mailbox, unless you rename their mailbox directory along with it.
 
-Manually edit the certificate paths and the host name in `ldap_uris` to use your own domain. [^4]
+Manually edit the certificate paths to use your own domain. [^4]
 
 [^4]: For such private edits to configuration files used from the `homelab-documentation` repository with a symbolic link, please consider following the recommended approach for [private configuration tweaks on a dedicated branch](freebsd-private-configuration-tweaks.md#create-a-machine-specific-branch).
 
