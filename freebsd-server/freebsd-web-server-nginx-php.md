@@ -77,7 +77,7 @@ Assuming you [fetched this homelab documentation](freebsd-command-line-tools.md#
 
 You should then manually edit `/usr/local/etc/php.ini` to set your own timezone, which is needed for PHP’s date functions.
 
-```
+```ini
 [Date]
 ; Defines the default timezone used by the date functions
 ; https://php.net/date.timezone

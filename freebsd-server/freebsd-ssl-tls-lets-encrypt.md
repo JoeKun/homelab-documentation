@@ -204,7 +204,7 @@ The `letsencrypt-dns-rfc2136-credentials.ini` file must contain the following en
 
 Hence, the `letsencrypt-dns-rfc2136-credentials.ini` file should look something like this.
 
-```
+```ini
 dns_rfc2136_server = 127.0.0.1
 dns_rfc2136_name = letsencrypt
 dns_rfc2136_secret = Qf[…]XdW/CIHfA==

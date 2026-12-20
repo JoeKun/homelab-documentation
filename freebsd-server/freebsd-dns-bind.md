@@ -361,7 +361,7 @@ Beyond that, in order to log `named` activity to both a dedicated log file and `
 
 This can be achieved by including `named` in `altlog_proglist` in `/etc/rc.conf.d/syslogd`. Here’s an example of what this file might look like.
 
-```
+```ini
 # /etc/rc.conf.d/syslogd: system configuration for syslogd
 
 # Disable opening Syslogd network socket (disables remote logging).

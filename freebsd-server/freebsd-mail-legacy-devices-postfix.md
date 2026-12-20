@@ -77,7 +77,7 @@ root   master     47801 21  tcp4   *:2587                *:*
 
 In `/etc/pf.conf`, add a variable for the new port, right after `icmp_types`, as in the [sample configuration file](firewall/etc/pf.conf).
 
-```
+```ini
 # Port for custom mail service for legacy devices on the local area network
 # that submit mail without TLS.
 legacy_mail_tcp_port = "2587"
@@ -85,14 +85,14 @@ legacy_mail_tcp_port = "2587"
 
 Add another one for legacy devices, right after `lan_subnet`.
 
-```
+```ini
 # Legacy devices on the local area network that submit mail without TLS.
 legacy_mail_devices = "{10.0.0.40}"
 ```
 
 And let them reach that port, right after the rules for the local area network.
 
-```
+```ini
 # Allow legacy devices on the local area network to submit mail without TLS.
 pass in quick on $ext_if proto tcp from $legacy_mail_devices to any port $legacy_mail_tcp_port
 ```

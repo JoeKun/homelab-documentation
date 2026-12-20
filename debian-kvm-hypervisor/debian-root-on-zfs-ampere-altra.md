@@ -796,7 +796,7 @@ Edit `/etc/default/grub` to:
  - remove `quiet` from `GRUB_CMDLINE_LINUX_DEFAULT`;
  - uncomment the `GRUB_TERMINAL` entry to make sure it’s set to `console`.
 
-```
+```ini
 [...]
 
 GRUB_CMDLINE_LINUX_DEFAULT=""

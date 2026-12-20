@@ -161,7 +161,7 @@ Here are the parts that differ from the [configuration for receiving and submitt
 
 A domain either holds mailboxes or only aliases, and an address either has a local mailbox or redirects somewhere else. Postfix also accepts mail for `srs.my_domain.tld`, as an alias domain, so that bounces to rewritten senders reach PostSRSd.
 
-```
+```ini
 virtual_mailbox_domains = proxy:ldap:/usr/local/etc/postfix/ldap/mailbox_domains.cf
 virtual_alias_domains = proxy:ldap:/usr/local/etc/postfix/ldap/alias_domains.cf
                         srs.$mydomain
@@ -172,7 +172,7 @@ virtual_alias_maps = proxy:ldap:/usr/local/etc/postfix/ldap/alias_maps.cf
 
 Postfix looks up senders and recipients in PostSRSd, through its socket.
 
-```
+```ini
 sender_canonical_maps = socketmap:unix:srs:forward
 sender_canonical_classes = envelope_sender
 

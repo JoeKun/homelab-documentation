@@ -113,27 +113,27 @@ Here are some of the important parts of this `main.cf` file.
 
 Postfix only listens on the loopback interface, and only trusts the machine itself to send mail.
 
-```
+```ini
 inet_interfaces = loopback-only
 mynetworks_style = host
 ```
 
 It also only uses IPv4. This setting has to be explicit: otherwise, every upgrade of the package adds it to `main.cf`, replacing the symbolic link with an edited copy.
 
-```
+```ini
 inet_protocols = ipv4
 ```
 
 FreeBSD’s own aliases come first, followed by a local aliases file, described [below](#where-mail-for-root-goes).
 
-```
+```ini
 alias_maps = $default_database_type:/etc/mail/aliases
              $default_database_type:/usr/local/etc/mail/aliases
 ```
 
 Outbound mail is encrypted whenever the recipient’s mail server supports it.
 
-```
+```ini
 smtp_tls_security_level = may
 ```
 

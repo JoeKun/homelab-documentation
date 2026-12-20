@@ -19,7 +19,7 @@ For example, you can define:
  - `lan_subnet` to specify the IP address range for your local area network;
  - `cloud_servers` as a list of IP addresses for trusted cloud servers.
 
-```
+```ini
 # /etc/pf.conf: Configuration for Packet Filter
 
 #-----------------------------------------------------------
@@ -40,7 +40,7 @@ cloud_servers = "{123.231.123.231, 231.123.231.123}"
 
 In the next section of your `/etc/pf.conf` configuration file, you may define persistent tables, such as one we’ll use later to keep track of abusive hosts.
 
-```
+```ini
 #-----------------------------------------------------------
 # Tables
 #-----------------------------------------------------------
@@ -53,7 +53,7 @@ table <abusive_hosts> persist
 
 Here are a few common options you should consider adding to your `/etc/pf.conf` configuration file.
 
-```
+```ini
 #-----------------------------------------------------------
 # Options
 #-----------------------------------------------------------
@@ -69,7 +69,7 @@ antispoof quick for $ext_if
 
 Using the variables defined above, you can now specify the list of rules for network traffic.
 
-```
+```ini
 #-----------------------------------------------------------
 # Rules
 #-----------------------------------------------------------
@@ -217,14 +217,14 @@ Integrating `sshguard` with `pf` requires making a few more adjustments to  the 
 
 First, add a new persistent table below the `<abusive_hosts>` one.
 
-```
+```ini
 # Define persistent table for hosts banned by sshguard.
 table <sshguard> persist
 ```
 
 Then, add a new rule below the one that blocks incoming traffic from abusive hosts table.
 
-```
+```ini
 # Block all incoming traffic from sshguard table.
 block in quick from <sshguard>
 ```
@@ -254,7 +254,7 @@ Network file sharing with NFSv3 requires special firewall configuration. Assumin
 
 First, add a few new variables at the top, right before the `lan_subnet` one.
 
-```
+```ini
 # NFS auxiliary ports.
 nfs_mountd_port = "2050"
 nfs_lockd_port = "2051"
@@ -266,7 +266,7 @@ tcp_and_udp_services_for_lan_subnet = "{ sunrpc, nfsd, " $nfs_mountd_port ", " $
 
 Then, in the rules section, add a new rule to allow incoming traffic from your local area network for these services.
 
-```
+```ini
 # Allow all incoming traffic from local area network for allowed local TCP
 # and UDP services.
 pass in quick on $ext_if proto { tcp, udp } from $lan_subnet to any port $tcp_and_udp_services_for_lan_subnet

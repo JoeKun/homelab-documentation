@@ -134,7 +134,7 @@ Postfix hands incoming mail over to Dovecot through one Unix socket, and asks Do
 
 Both sockets live in Postfix’s queue directory, where Postfix looks for them, and only the `postfix` account may use them.
 
-```
+```ini
 service lmtp {
     unix_listener /var/spool/postfix/private/dovecot-lmtp {
         mode = 0600
@@ -190,7 +190,7 @@ Each file corresponds to one query against the LDAP directory.
 
 None of them holds a password: each one connects over the directory’s Unix socket, and authenticates as the system account Postfix runs as.
 
-```
+```ini
 server_host = ldapi://%2fvar%2frun%2fopenldap%2fldapi/
 version = 3
 bind = sasl
@@ -220,13 +220,13 @@ Here are the parts that differ from the [configuration for relayed system mail](
 
 Postfix now listens on public addresses.
 
-```
+```ini
 inet_interfaces = all
 ```
 
 Postfix also accepts mail for the mail relay’s host name, so that bounces to its system mail, sent here by its `MX` record, reach whoever receives mail for `root`, through the same aliases as this machine’s own system mail.
 
-```
+```ini
 mydestination = $myhostname
                 localhost.$mydomain
                 localhost
@@ -239,7 +239,7 @@ Manually edit this setting to use the correct host name for your mail relay. [^
 
 Your domains are *virtual* domains: their addresses are entries in the LDAP directory, not accounts on the machine. Every address with a mailbox is handed over to Dovecot, through the LMTP socket from the previous section.
 
-```
+```ini
 virtual_mailbox_domains = proxy:ldap:/usr/local/etc/postfix/ldap/mailbox_domains.cf
 
 virtual_alias_maps = proxy:ldap:/usr/local/etc/postfix/ldap/mailbox_alias_maps.cf
@@ -252,7 +252,7 @@ An alias of a user with a local mailbox is rewritten to their `mail` address bef
 
 For incoming mail, Postfix offers encryption on port 25 with your wildcard certificate, without requiring it, since some mail servers on the internet still don’t support it.
 
-```
+```ini
 smtpd_tls_cert_file = /usr/local/etc/ssl/certs/${mydomain}_wildcard.pem
 smtpd_tls_key_file = /usr/local/etc/ssl/private/${mydomain}_wildcard.key
 smtpd_tls_security_level = may
@@ -260,14 +260,14 @@ smtpd_tls_security_level = may
 
 For user authentication, passwords are checked by Dovecot, through the dedicated socket from the previous section. Logging in stays off by default in the `main.cf` file, and only the submission ports turn it on.
 
-```
+```ini
 smtpd_sasl_type = dovecot
 smtpd_sasl_path = private/auth
 ```
 
 To prevent impersonation by an authenticated user, a couple of settings are needed to enforce that they may only send mail from their own addresses, the ones their LDAP entry accepts incoming mail for.
 
-```
+```ini
 smtpd_sender_login_maps = proxy:ldap:/usr/local/etc/postfix/ldap/sender_login_maps.cf
 
 submission_sender_restrictions = reject_authenticated_sender_login_mismatch
@@ -279,14 +279,14 @@ The `submission_sender_restrictions` list is used only on the submission ports, 
 
 To enhance deliverability of mail from basic mail clients or smart devices, which might omit essential headers like `From`, `Date` or `Message-ID`, Postfix is configured to automatically add such missing headers for authenticated users.
 
-```
+```ini
 local_header_rewrite_clients = permit_inet_interfaces
                                permit_sasl_authenticated
 ```
 
 Additionally, Postfix relays mail to other domains only for authenticated users, and accepts mail from anyone else only for your own domains.
 
-```
+```ini
 smtpd_relay_restrictions = permit_mynetworks
                            permit_sasl_authenticated
                            reject_unauth_destination

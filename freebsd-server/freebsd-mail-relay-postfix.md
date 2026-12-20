@@ -102,13 +102,13 @@ Here are the parts that differ from the system mail configuration.
 
 Postfix now listens on public addresses, for the relay.
 
-```
+```ini
 inet_interfaces = all
 ```
 
 `my_vps` presents its wildcard certificate, asks every client for a certificate of its own, and relays only for a client whose public key fingerprint is listed in `relay_clientcerts`.
 
-```
+```ini
 smtpd_tls_cert_file = /usr/local/etc/ssl/certs/${mydomain}_wildcard.pem
 smtpd_tls_key_file = /usr/local/etc/ssl/private/${mydomain}_wildcard.key
 
@@ -126,14 +126,14 @@ Make sure the two paths in `smtpd_tls_cert_file` and `smtpd_tls_key_file` point 
 
 Only senders in our own domains are accepted, so that a compromised `my_server` can’t send mail as anyone else.
 
-```
+```ini
 smtpd_sender_restrictions = check_sender_access $default_database_type:/usr/local/etc/postfix/relay_senders,
                             reject
 ```
 
 Finally, generous rate limits act as a backstop against a compromised `my_server`. Exceeding such a rate limit leads to a temporary refusal, so `my_server` keeps the mail in its queue, and tries again later.
 
-```
+```ini
 smtpd_client_message_rate_limit = 300
 smtpd_client_recipient_rate_limit = 1000
 ```
@@ -250,7 +250,7 @@ Point the symbolic link to the main configuration file at [the copy for relayed 
 
 It’s identical to the system mail configuration, apart from its outbound mail section. All mail for other machines goes to the relay, on port 465, with implicit TLS; the brackets tell Postfix to connect to `mail-relay.my_domain.tld` itself, instead of looking up its `MX` records.
 
-```
+```ini
 relayhost = [mail-relay.$mydomain]:465
 smtp_tls_wrappermode = yes
 ```
@@ -259,7 +259,7 @@ This assumes the mail relay is named `mail-relay` in the same domain as this mac
 
 Postfix requires a certificate valid for that name, checked against the base system’s trust store, and presents its own client certificate.
 
-```
+```ini
 smtp_tls_security_level = secure
 smtp_tls_CApath = /etc/ssl/certs
 

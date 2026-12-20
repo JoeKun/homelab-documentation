@@ -109,7 +109,7 @@ Here are some of the important parts of this `dovecot.conf` file.
 
 Each mailbox lives in its own directory, named after the domain and local part of the address, with one file per message.
 
-```
+```ini
 mail_driver = sdbox
 mail_home = /var/mail/virtual/%{user | domain}/%{user | username}
 mail_path = ~/mail
@@ -117,14 +117,14 @@ mail_path = ~/mail
 
 Dovecot connects to the LDAP directory over its Unix socket, and authenticates with SASL `EXTERNAL`, as the system account its authentication process runs as, which the directory maps to the service account created above.
 
-```
+```ini
 ldap_uris = ldapi://%2fvar%2frun%2fopenldap%2fldapi/
 ldap_auth_sasl_mechanisms = EXTERNAL
 ```
 
 Passwords are checked by binding as the person logging in. Entries with a local mailbox can log in, and so can accounts that only submit mail, such as a scanner.
 
-```
+```ini
 passdb ldap {
     bind = yes
     filter = (&(mail=%{user})(|(!(mailRoutingAddress=*))(objectClass=virtualMailSender)))
@@ -133,7 +133,7 @@ passdb ldap {
 
 Only entries with a local mailbox are users, which doesn’t include forwarding entries and accounts that only submit mail.
 
-```
+```ini
 userdb ldap {
     filter = (&(mail=%{user})(!(mailRoutingAddress=*)))
     [...]
