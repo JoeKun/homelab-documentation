@@ -4,7 +4,7 @@ When you use `su` from your [new unprivileged user account](debian-unprivileged-
 
 This happens because when you use `su`, `bash` starts an interactive, non-login shell, and as a result, important directories  like `/usr/sbin` are missing from the inherited value of the `PATH` environment variable from your unprivileged user.
 
-By default on a Debian system, the `PATH` environment variable for `bash` is defined to a sane value in `/etc/profile`, but that file is not re-evaluated for an interactive, non-login shell such as the one started by `su`.
+By default on a Debian system, the `PATH` environment variable for `bash` is defined to a sane value in `/etc/profile`, but that file is not reevaluated for an interactive, non-login shell such as the one started by `su`.
 
 One possible solution to this problem is to override the `PATH` in the `/root/.bashrc` file as follows.
 

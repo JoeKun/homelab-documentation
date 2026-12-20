@@ -2,7 +2,7 @@
 
 Once you have a basic Dovecot setup for local mailboxes, a natural next step for your mail server setup is to update your configuration to receive mail from the internet for your domains, and to let users with a mailbox send mail from their mail clients. This guide extends an existing Postfix setup to do both, using an LDAP directory to keep track of domain names and users.
 
-This is the fourth step of a multi-part mail server setup series.
+This is the fourth step of a multipart mail server setup series.
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ This is the fourth step of a multi-part mail server setup series.
 
 **Outbound mail still leaves through `my_vps`.** Nothing changes on the mail relay, apart from its list of allowed senders for each new domain your users send from.
 
-**Focus on supporting users with a local mailbox.** This guide only covers addresses with a local mailbox, along with their aliases. Alias-only domains, whose addresses all redirect externally, as well as entries whose mail redirects to an external address, are refused as unknown addresses for now. Email forwarding is covered in the next guide in this multi-part series.
+**Focus on supporting users with a local mailbox.** This guide only covers addresses with a local mailbox, along with their aliases. Alias-only domains, whose addresses all redirect externally, as well as entries whose mail redirects to an external address, are refused as unknown addresses for now. Email forwarding is covered in the next guide in this multipart series.
 
 
 ## DNS records for receiving and submitting mail
@@ -74,7 +74,7 @@ _pop3s._tcp             IN      SRV     0 0 0   .
 _pop3._tcp              IN      SRV     0 0 0   .
 ```
 
-None of these records conveys the login name, so tell your users: they log in with their `mail` address from the LDAP directory, which isn’t necessarily their user name followed by the domain.
+None of these records conveys the login name, so tell your users: they log in with their `mail` address from the LDAP directory, which isn’t necessarily their username followed by the domain.
 
 Reload the zones, as shown in [Authoritative DNS server with BIND on FreeBSD](freebsd-dns-bind.md).
 
@@ -199,7 +199,7 @@ sasl_mechs = EXTERNAL
 
 That also means a lookup you run as `root` with `postmap`, to check one of these tables by hand, would authenticate as `root` rather than as `postfix`, which would lead to different results. To avoid this sort of inconvenience in your interactive shell sessions as `root`, create a symbolic link to this [`postfix.zsh`](postfix/usr/local/etc/zshrc.d/postfix.zsh) file which overrides the `postmap` command to force the lookup to run as `postfix` whenever `root` queries an LDAP table. [^2]
 
-[^2]: `zsh` loads the files in `/usr/local/etc/zshrc.d` as shown in [Command line tools on FreeBSD](freebsd-command-line-tools.md#configure-zsh).
+[^2]: `zsh` loads the files in `/usr/local/etc/zshrc.d` as shown in [Useful command-line tools for FreeBSD](freebsd-command-line-tools.md#configure-zsh).
 
 ```console
 # cd /usr/local/etc/zshrc.d

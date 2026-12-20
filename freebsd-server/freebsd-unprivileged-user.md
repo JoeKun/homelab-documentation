@@ -89,7 +89,7 @@ Add another user? (yes/no) [no]: no
 Goodbye!
 ```
 
-If you would like your unprivileged user to be able to use `su` to login as `root`, then you must add this user to the `wheel` group.
+If you would like your unprivileged user to be able to use `su` to log in as `root`, then you must add this user to the `wheel` group.
 
 ```console
 # pw group mod wheel -m john

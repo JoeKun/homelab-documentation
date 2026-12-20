@@ -25,7 +25,7 @@ Then start the `sshd` service.
 
 ## Allow `root` login with SSH key
 
-This section goes over how to login as `root` via SSH using an SSH key.
+This section goes over how to log in as `root` via SSH using an SSH key.
 
 ### Generate SSH key on your client machine
 

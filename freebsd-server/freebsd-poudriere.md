@@ -4,7 +4,7 @@
 
 For small-scale FreeBSD environments, such as those involving a single FreeBSD server, using `poudriere` directly on that server can lead to longer downtime during upgrades to a new major version of FreeBSD.
 
-Indeed, for such upgrades, the ABI usually changes, and requires all compiled software outside of the base operating system being re-compiled, and reinstalled.
+Indeed, for such upgrades, the ABI usually changes, and requires all compiled software outside of the base operating system being recompiled, and reinstalled.
 
 Even though `poudriere` can build packages for different versions of FreeBSD, because it relies on `jail`, and a `jail` uses the same FreeBSD kernel as the host, it’s not supported to run a `jail` for a new major version of FreeBSD before upgrading at least the base system.
 
@@ -25,7 +25,7 @@ In this procedure, the approach followed will be to set up a dedicated virtual m
  - Expose `poudriere`’s web interface right from your main FreeBSD server.
 
 
-## Pre-requisites
+## Prerequisites
 
 First, enable and start NFS-related services on your main FreeBSD server.  
 See [Network file sharing with NFS on FreeBSD](freebsd-network-file-sharing-nfs.md).

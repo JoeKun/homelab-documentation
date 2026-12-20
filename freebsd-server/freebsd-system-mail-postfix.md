@@ -4,7 +4,7 @@ A FreeBSD server sends mail regularly to its `root` administrator account: the d
 
 This guide replaces the default mail handler on FreeBSD with [Postfix](https://www.postfix.org), configured as narrowly as possible: it accepts mail from the machine itself only, delivers locally for the machine’s own names, and forwards mail for `root` to an external address.
 
-This is the first step of a multi-part mail server setup series: later guides build on this same installation of Postfix.
+This is the first step of a multipart mail server setup series: later guides build on this same installation of Postfix.
 
 ## General approach for system mail
 

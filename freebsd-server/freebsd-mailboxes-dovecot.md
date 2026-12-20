@@ -2,7 +2,7 @@
 
 An important part of self-hosting mail is setting up a proper IMAP server that can hold mail in a local mailbox for each authorized user, which you may have listed in an LDAP directory. This guide covers a way to set this up with [Dovecot](https://www.dovecot.org), which is a popular open-source option for a mail server.
 
-This is the third step of a multi-part mail server setup series. Whereas this guide will focus on the Dovecot setup itself, the next guide in the series covers how to update your Postfix configuration to have it receive mail from the internet, and hand it over to Dovecot for delivery.
+This is the third step of a multipart mail server setup series. Whereas this guide will focus on the Dovecot setup itself, the next guide in the series covers how to update your Postfix configuration to have it receive mail from the internet, and hand it over to Dovecot for delivery.
 
 ## Prerequisites
 

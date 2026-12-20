@@ -37,7 +37,7 @@ If the checksum matches, you should see the following output.
 FreeBSD-15.0-RELEASE-arm64-aarch64-dvd1.iso: OK
 ```
 
-Cleanup the checksum file.
+Clean up the checksum file.
 
 ```console
 # rm -f CHECKSUM.SHA512-FreeBSD-15.0-RELEASE-arm64-aarch64
@@ -78,7 +78,7 @@ With the `hypervisor-vm-pool` set up above, you can now create a volume for a ne
 
 Even though Cockpit’s virtual machines management interface is generally easier to use for most simple tasks, on my Debian KVM hypervisor, it would consistently fail to create the virtual machine with Secure Boot enabled. Sadly, the FreeBSD installer couldn’t even start with this kind of virtual machine firmware.
 
-Using the command-line on the hypervisor machine does the trick to create the virtual machine though.
+Using the command line on the hypervisor machine does the trick to create the virtual machine though.
 
 ```console
 # virt-install \

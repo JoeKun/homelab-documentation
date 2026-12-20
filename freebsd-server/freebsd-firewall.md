@@ -6,7 +6,7 @@ A good place to learn more about this is in the [Firewalls](https://docs.freebsd
 
 ## Sample `pf.conf` configuration file
 
-Here is a quick walk through of a simple `/etc/pf.conf` configuration file.
+Here is a quick walk-through of a simple `/etc/pf.conf` configuration file.
 
 ### Variables
 
@@ -138,7 +138,7 @@ Start `pf` and `pflog`.
 
 ## Inspect persistent table for abusive hosts
 
-You can inspect the `abusive_hosts` persistent table set up above in `/etc/pf.conf` using the `pfctl` command line tool.
+You can inspect the `abusive_hosts` persistent table set up above in `/etc/pf.conf` using the `pfctl` command-line tool.
 
 ```console
 # pfctl -t abusive_hosts -T show
@@ -235,7 +235,7 @@ Finally, reload `pf` rules.
 # service pf reload
 ```
 
-As before, you can also inspect the `sshguard` persistent table using the `pfctl` command line tool.
+As before, you can also inspect the `sshguard` persistent table using the `pfctl` command-line tool.
 
 ```console
 # pfctl -t sshguard -T show

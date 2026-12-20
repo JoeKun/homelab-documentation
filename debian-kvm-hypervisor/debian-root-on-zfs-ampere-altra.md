@@ -127,7 +127,7 @@ Here’s a quick description of what you should do in the first few dialogs of t
 	 - When asked to enter the *Username for your account*, enter something like `john`.
 	 - When asked to *Choose a password for the new user*, enter the desired password for the unprivileged user twice.
  - **Configure the clock**
-	 - For example, if you live in California, you may want to select the *Pacific* timezone.
+	 - For example, if you live in California, you may want to select the *Pacific* time zone.
  - **Partition disks**
 	 - You may be asked to wait a few seconds here with messages like:
 		 - *Loading additional components*
@@ -167,7 +167,7 @@ Here’s a quick description of what you should do in the first few dialogs of t
 
 Boot into the temporary Debian install, and log into your unprivileged user account.
 
-If the destination disk has been used before (with partitions at the same offsets), previous filesystems (e.g. the ESP) will automount if not disabled. To prevent this problem, disable automounting by running the following command in the Terminal:
+If the destination disk has been used before (with partitions at the same offsets), previous file systems (e.g. the ESP) will automount if not disabled. To prevent this problem, disable automounting by running the following command in the Terminal:
 
 ```console
 $ gsettings set org.gnome.desktop.media-handling automount false
@@ -211,7 +211,7 @@ Install a few relevant packages required for the installation process.
 # apt install debootstrap gdisk zfsutils-linux
 ```
 
-In the dialog titled *Configuring zfs-dkms*, review the notice about the incompatibility of open source licenses of Linux and OpenZFS, and make sure you feel comfortable with the limitations of this configuration.
+In the dialog titled *Configuring zfs-dkms*, review the notice about the incompatibility of open-source licenses of Linux and OpenZFS, and make sure you feel comfortable with the limitations of this configuration.
 
 The last few lines of console output from the previous install command should look similar to this.
 
@@ -635,7 +635,7 @@ To make this easier, please stash all of these variables into a helper script na
 
 ### Finalize Debian install setup inside of a `chroot`
 
-Bind the virtual filesystems from the temporary system to the new system and `chroot` into it.
+Bind the virtual file systems from the temporary system to the new system and `chroot` into it.
 
 ```console
 # cd /mnt
@@ -676,7 +676,7 @@ Here’s what you should do in the dialogs presented by this reconfigure command
 	 - For the *Default locale for the system environment*, select `en_US.UTF-8`.
  - **Configuring tzdata** and subsequent dialogs about geographic area and time zone
 	 - Select the geographic area and time zone for the city or region you reside in.
-	 - For example, if you live in California, in the dialog asking for your *Time zone*, select the *Los_Angeles* timezone.
+	 - For example, if you live in California, in the dialog asking for your *Time zone*, select the *Los_Angeles* time zone.
  - **Configuring keyboard**
 	 - For your *Keyboard model*, select *Generic 105-key PC*.
 	 - Select the *Keyboard layout* you would like to use, such as *English (US)*.
@@ -717,7 +717,7 @@ Install ZFS in the `chroot` environment for the new system.
 # apt install zfs-initramfs
 ```
 
-In the dialog titled *Configuring zfs-dkms*, review the notice about the incompatibility of open source licenses of Linux and OpenZFS, and make sure you feel comfortable with the limitations of this configuration.
+In the dialog titled *Configuring zfs-dkms*, review the notice about the incompatibility of open-source licenses of Linux and OpenZFS, and make sure you feel comfortable with the limitations of this configuration.
 
 Enable `REMAKE_INITRD` to ensure that when DKMS rebuilds the ZFS kernel modules after a Linux kernel upgrade, it also regenerates the initramfs afterwards, using `update-initramfs`.
 
@@ -766,7 +766,7 @@ Remove `os-prober`, to avoid error messages from `update-grub`. `os-prober` is o
 # apt purge os-prober
 ```
 
-Verify that the ZFS boot filesystem is recognized by GRUB.
+Verify that the ZFS boot file system is recognized by GRUB.
 
 ```console
 # grub-probe /boot
@@ -900,7 +900,7 @@ Setting up swapspace version 1, size = 100 GiB (107374182400 bytes)
 no label, UUID=2caa0e1e-4b46-44cd-b7a3-4a08e1f0a88c
 ```
 
-#### Fix filesystem mount ordering
+#### Fix file system mount ordering
 
 We need to activate `zfs-mount-generator`. This makes `systemd` aware of the separate mountpoints, which is important for things like `/var/log` and `/var/tmp`.
 
@@ -945,7 +945,7 @@ Exit from the `chroot` environment.
 # cd
 ```
 
-Back in the temporary Debian install, run these commands to unmount all filesystems.
+Back in the temporary Debian install, run these commands to unmount all file systems.
 
 ```console
 # mount | grep -v zfs | tac | awk '/\/mnt/ {print $3}' | \
@@ -967,7 +967,7 @@ Either way, power off the machine, remove the USB flash drive with the temporary
 
 After forcibly importing the ZFS pool in the `(initramfs)` prompt if needed, wait for the newly installed system to boot normally.
 
-Then login as `root`.
+Then log in as `root`.
 
 ### Upgrade the minimal system
 

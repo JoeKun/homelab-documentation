@@ -4,7 +4,7 @@ Many residential internet service providers block outbound connections to port 2
 
 This guide works around that block with a small virtual private server (also known as a VPS) in the public cloud. Postfix on the VPS relays all outbound mail from your home server, and nothing else.
 
-This is the second step of a multi-part mail server setup series. Later guides build on this setup for both machines.
+This is the second step of a multipart mail server setup series. Later guides build on this setup for both machines.
 
 ## Prerequisites
 

@@ -2,7 +2,7 @@
 
 Beyond support for local mailboxes, a common feature of a well-rounded mail server is to let addresses in your domains forward their mail elsewhere, such as to someone’s personal address at another provider. This guide extends an existing Postfix setup to accept those addresses, and uses PostSRSd to give forwarded mail a sender that the destination will accept.
 
-This is the fifth step of a multi-part mail server setup series.
+This is the fifth step of a multipart mail server setup series.
 
 ## Prerequisites
 

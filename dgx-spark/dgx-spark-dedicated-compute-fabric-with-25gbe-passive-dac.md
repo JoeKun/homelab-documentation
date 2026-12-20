@@ -61,7 +61,7 @@ The Spark’s ConnectX-7 NIC exposes two physical QSFP cages which are arranged 
 
 Conversely, `my_server`’s onboard Broadcom BCM57414 NIC provides two SFP28 ports running at up to 25 Gb/s using NRZ signaling — a different modulation scheme from PAM4.
 
-Since a QSA28 adapter is a passive mechanical converter between a QSFP cage and an SFP28 receptacle, it simply wires the first lane of the QSFP connector straight through to the SFP28 side with no rate conversion or re-timing.
+Since a QSA28 adapter is a passive mechanical converter between a QSFP cage and an SFP28 receptacle, it simply wires the first lane of the QSFP connector straight through to the SFP28 side with no rate conversion or retiming.
 
 Despite the mismatch in native signaling rates, the ConnectX-7 NIC can fall back to 25 Gb/s NRZ on a single lane when presented with an SFP28 module, but this requires manually forcing the link speed on both sides, as auto-negotiation alone settles at 10 Gb/s.
 

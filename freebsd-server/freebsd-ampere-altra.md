@@ -47,7 +47,7 @@ If the checksum matches, you should see the following output.
 FreeBSD-15.0-RELEASE-arm64-aarch64-dvd1.iso: OK
 ```
 
-Cleanup the checksum file.
+Clean up the checksum file.
 
 ```console
 # rm -f CHECKSUM.SHA512-FreeBSD-15.0-RELEASE-arm64-aarch64
@@ -95,7 +95,7 @@ Also make note of the PCIe addresses of these devices.
 
 Even though [Cockpit’s virtual machines management interface](../debian-kvm-hypervisor/debian-kvm-libvirt-cockpit.md) is generally easier to use for most simple tasks, on my Debian KVM hypervisor, it would consistently fail to create the virtual machine with Secure Boot enabled. Sadly, the FreeBSD installer couldn’t even start with this kind of virtual machine firmware.
 
-Using the command-line on the hypervisor machine does the trick to create the virtual machine though.
+Using the command line on the hypervisor machine does the trick to create the virtual machine though.
 
 ```console
 # virt-install \
@@ -268,7 +268,7 @@ Create partitions for ZFS.
 # gpart add -a 4k -t freebsd-zfs -l system-sn2 nda2
 ```
 
-For good measure, in case you just recreated similar partitions to those that used to exist on these drives, you can clear any pre-existing ZFS label for the system partitions.
+For good measure, in case you just recreated similar partitions to those that used to exist on these drives, you can clear any preexisting ZFS label for the system partitions.
 
 ```console
 # zpool labelclear -f /dev/gpt/system-sn0
@@ -351,7 +351,7 @@ Type `exit` in the shell and proceed with the installation as normal.
 
 ### Select system components
 
-In the **Select System Components** dialog, a few options are pre-selected.
+In the **Select System Components** dialog, a few options are preselected.
  - `base`: The complete base system (includes `devel` and `optional`)
  - `kernel-dbg`: Debug symbols for the kernel
  - `lib32`: 32-bit compatibility libraries
@@ -378,9 +378,9 @@ Here’s a quick description of what you should do in the last few dialogs of th
 	 - Enter the password you wish to use for the `root` administrator account.
  - **Time Zone Selector** and subsequent dialogs about country and region
 	 - Select the continent and country you reside in.
-	 - If you live in a country that has multiple time zones, you may be presented with a list of available timezones.
-	 - For example, if you live in California, in the dialog *United States of America Time Zones*, select the *Pacific* timezone.
-	 - Confirm the timezone abbreviation in the next dialog.
+	 - If you live in a country that has multiple time zones, you may be presented with a list of available time zones.
+	 - For example, if you live in California, in the dialog *United States of America Time Zones*, select the *Pacific* time zone.
+	 - Confirm the time zone abbreviation in the next dialog.
  - **Time & Date**
 	 - Confirm the time and date are accurate.
  - **System Configuration**

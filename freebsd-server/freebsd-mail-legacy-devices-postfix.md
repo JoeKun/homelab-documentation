@@ -8,7 +8,7 @@ This happened to me with my HP LaserJet Pro [^1], whose latest firmware is only
 
 This guide covers an approach to solving this mismatch between a legacy device and a modern mail server, by adding a dedicated submission service for such devices, reachable from the local area network only, so the public submission ports don’t have to be weakened to accommodate them.
 
-This is the sixth step of a multi-part mail server setup series.
+This is the sixth step of a multipart mail server setup series.
 
 ## Prerequisites
 
