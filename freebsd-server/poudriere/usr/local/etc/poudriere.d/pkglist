@@ -60,3 +60,4 @@ mail/dovecot24
 mail/postsrsd
 mail/dovecot24-pigeonhole
 mail/sieve-connect
+mail/rspamd

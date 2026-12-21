@@ -1,0 +1,32 @@
+#!/bin/sh
+
+# /usr/local/etc/dovecot/sieve/train-rspamd: teach rspamd about a message a user moved
+#
+# Usage: train-rspamd spam|ham user < message
+#
+# Run by Dovecot as the virtual_mail account, with the message on standard
+# input, from report-spam.sieve and report-ham.sieve.
+
+script_name=$(basename "${0}")
+
+# Whether the message is spam or ham.
+category="${1}"
+
+# The user who moved it, whose own classifier learns from it once there is one.
+user="${2}"
+
+case "${category}" in
+    spam|ham)
+        ;;
+    *)
+        logger -p mail.err -t "${script_name}" "Unsupported category \"${category}\"; expected \"spam\" or \"ham\""
+        exit 1
+        ;;
+esac
+
+# Log each training, so that it shows up in /var/log/maillog.
+logger -p mail.info -t "${script_name}" "Learning a message as ${category} for ${user}"
+
+# Learn through the controller’s socket. Every classifier whose conditions
+# allow it learns from the message; -d names the user for per-user ones.
+exec /usr/local/bin/rspamc -h /var/run/rspamd/controller.sock -d "${user}" "learn_${category}"

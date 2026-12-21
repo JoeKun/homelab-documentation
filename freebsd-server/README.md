@@ -60,3 +60,4 @@ If you suspect there may be an unspecified prerequisite in any of these document
  26. [Forwarding mail to external addresses with PostSRSd on FreeBSD](freebsd-mail-forwarding-postsrsd.md)
  27. [Mail from legacy devices on the LAN with Postfix on FreeBSD](freebsd-mail-legacy-devices-postfix.md)
  28. [Server-side mail rules with Sieve on FreeBSD](freebsd-mail-rules-sieve.md)
+ 29. [Spam filtering with Rspamd on FreeBSD](freebsd-spam-filtering-rspamd.md)

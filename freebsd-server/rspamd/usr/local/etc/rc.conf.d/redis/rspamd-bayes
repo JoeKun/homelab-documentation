@@ -1,0 +1,4 @@
+# /usr/local/etc/rc.conf.d/redis/rspamd-bayes: system configuration for the redis instance dedicated to rspamd’s global Bayes classifier
+
+redis_enable="YES"
+redis_profiles="${redis_profiles} rspamd-bayes"

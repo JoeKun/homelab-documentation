@@ -1,0 +1,8 @@
+# /usr/local/etc/rc.conf.d/rspamd: system configuration for rspamd
+
+rspamd_enable="YES"
+
+# Load secrets, such as the Spamhaus query key, from a local copy
+# of rspamd.env kept out of the repository; the configuration files
+# read them as env.NAME.
+rspamd_env_file="/usr/local/etc/rspamd/rspamd.env"
