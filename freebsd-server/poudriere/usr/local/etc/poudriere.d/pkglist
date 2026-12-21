@@ -58,3 +58,5 @@ databases/redis
 mail/postfix
 mail/dovecot24
 mail/postsrsd
+mail/dovecot24-pigeonhole
+mail/sieve-connect
