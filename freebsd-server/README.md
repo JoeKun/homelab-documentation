@@ -61,3 +61,4 @@ If you suspect there may be an unspecified prerequisite in any of these document
  27. [Mail from legacy devices on the LAN with Postfix on FreeBSD](freebsd-mail-legacy-devices-postfix.md)
  28. [Server-side mail rules with Sieve on FreeBSD](freebsd-mail-rules-sieve.md)
  29. [Spam filtering with Rspamd on FreeBSD](freebsd-spam-filtering-rspamd.md)
+ 30. [Scanning mail for viruses with ClamAV on FreeBSD](freebsd-mail-virus-scanning-clamav.md)

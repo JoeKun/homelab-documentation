@@ -61,3 +61,5 @@ mail/postsrsd
 mail/dovecot24-pigeonhole
 mail/sieve-connect
 mail/rspamd
+security/clamav
+security/clamav-unofficial-sigs
