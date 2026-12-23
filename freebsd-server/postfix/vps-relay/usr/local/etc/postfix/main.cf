@@ -127,6 +127,10 @@ smtpd_relay_restrictions = permit_tls_clientcerts,
 smtpd_sender_restrictions = check_sender_access $default_database_type:/usr/local/etc/postfix/relay_senders,
                             reject
 
+# Accept messages as large as my_server does, about 50 MB. With a lower limit
+# here, my_server would accept larger messages, only to bounce them.
+message_size_limit = 51200000
+
 # Rate limits as a backstop against a compromised relay client.
 # These rate limit numbers are enforced for the last 60 seconds.
 # This is about ten times what all its users and system mail together could

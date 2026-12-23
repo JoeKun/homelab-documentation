@@ -131,6 +131,12 @@ smtpd_sender_restrictions = check_sender_access $default_database_type:/usr/loca
                             reject
 ```
 
+The mail relay accepts messages of up to about 50 MB, the same limit `my_server` will have once it receives mail, later in this series. With a lower limit here, `my_server` would accept larger messages, only to bounce them.
+
+```ini
+message_size_limit = 51200000
+```
+
 Finally, generous rate limits act as a backstop against a compromised `my_server`. Exceeding such a rate limit leads to a temporary refusal, so `my_server` keeps the mail in its queue, and tries again later.
 
 ```ini
@@ -296,7 +302,7 @@ verify return:1
 ehlo test
 250-my_vps.my_domain.tld
 250-PIPELINING
-250-SIZE 10240000
+250-SIZE 51200000
 250-VRFY
 250-ETRN
 250-ENHANCEDSTATUSCODES
