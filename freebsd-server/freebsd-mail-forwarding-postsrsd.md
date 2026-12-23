@@ -255,6 +255,16 @@ From: Bob <bob@another-domain.tld>
 To: <amy@my_domain.tld>
 ```
 
+### Bounces reach the original sender
+
+Copy the rewritten sender from the `Return-Path` header of the message Amy just received, and send a message from it on `my_server`, to an address that doesn’t exist at an external mail provider.
+
+```console
+# echo "Bounce test" | sendmail -f 'SRS0=-4JC=KG=another-domain.tld=bob@srs.my_domain.tld' no-such-user@external-domain.tld
+```
+
+The provider should send a bounce to the rewritten sender, which PostSRSd turns back into Bob’s address, so the bounce should reach `bob@another-domain.tld` shortly after.
+
 ### Submitted mail keeps its sender
 
 As in [the previous guide](freebsd-receiving-and-submitting-mail-postfix.md#submission-from-a-mail-client), log in as Amy on port 587, and send a message from her own address to `john@my_domain.tld`. It should reach John with `amy@my_domain.tld` as its `Return-Path`: mail submitted by your users keeps its sender, even when it’s forwarded.
