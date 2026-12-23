@@ -545,13 +545,14 @@ Add a third Redis instance, as above.
 
 ### Per-user classifier in Rspamd
 
-Link the remaining files: the per-user classifier’s settings and scores, a setting for the `X-Spam` header, the Lua module, and [a replacement for Rspamd’s `statistic.conf`](rspamd/usr/local/etc/rspamd/override.d/statistic.conf), which declares both classifiers.
+Link the remaining files: the per-user classifier’s settings and scores, a setting and a score for the `X-Spam` header, the Lua module, and [a replacement for Rspamd’s `statistic.conf`](rspamd/usr/local/etc/rspamd/override.d/statistic.conf), which declares both classifiers.
 
 ```console
 # cd /usr/local/etc/rspamd/local.d
 # ln -s ../../../../../homelab-documentation/freebsd-server/rspamd/usr/local/etc/rspamd/local.d/classifier-bayes-per-user.conf
 # ln -s ../../../../../homelab-documentation/freebsd-server/rspamd/usr/local/etc/rspamd/local.d/statistics_group.conf
 # ln -s ../../../../../homelab-documentation/freebsd-server/rspamd/usr/local/etc/rspamd/local.d/milter_headers.conf
+# ln -s ../../../../../homelab-documentation/freebsd-server/rspamd/usr/local/etc/rspamd/local.d/groups.conf
 
 # mkdir -p /usr/local/etc/rspamd/lua
 
@@ -585,6 +586,8 @@ remove_upstream_spam_flag = false;
 ```
 
 This also means that a message another server already marked with `X-Spam: Yes` goes to the Spam folder.
+
+Beyond that, Rspamd adds 5 points to a message that already has this header, which could be enough for the second pass to refuse it, so [`groups.conf`](rspamd/usr/local/etc/rspamd/local.d/groups.conf) sets that score to 0.
 
 Check the configuration, then restart Rspamd.
 
