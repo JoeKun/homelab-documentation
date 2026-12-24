@@ -97,6 +97,16 @@ smtp_tls_security_level = may
 smtp_tls_CApath = /etc/ssl/certs
 smtp_tls_loglevel = 1
 
+# Wait between deliveries to the same domain, so that a sudden flood of mail
+# waits in the queue here, rather than exceeding the recipient’s own limits.
+# This allows up to 30 deliveries per minute to each domain, half of what
+# Gmail accepts for a single mailbox.
+smtp_destination_rate_delay = 2s
+
+# With such a delay, a single failed connection would otherwise make Postfix
+# put off all mail for that domain. Wait for ten failures in a row instead.
+smtp_destination_concurrency_failed_cohort_limit = 10
+
 
 #-----------------------------------------------------------
 # Mail relay

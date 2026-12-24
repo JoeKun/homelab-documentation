@@ -137,7 +137,7 @@ The mail relay accepts messages of up to about 50 MB, the same limit `my_server`
 message_size_limit = 51200000
 ```
 
-Finally, generous rate limits act as a backstop against a compromised `my_server`. Exceeding such a rate limit leads to a temporary refusal, so `my_server` keeps the mail in its queue, and tries again later.
+Generous rate limits act as a backstop against a compromised `my_server`. Exceeding such a rate limit leads to a temporary refusal, so `my_server` keeps the mail in its queue, and tries again later.
 
 ```ini
 smtpd_client_message_rate_limit = 300
@@ -145,6 +145,17 @@ smtpd_client_recipient_rate_limit = 1000
 ```
 
 These limits count messages and recipients per minute, and `my_vps` sees all of `my_server`’s mail as coming from a single client.
+
+Finally, `my_vps` waits two seconds between deliveries to the same domain.
+
+```ini
+smtp_destination_rate_delay = 2s
+smtp_destination_concurrency_failed_cohort_limit = 10
+```
+
+Mail providers limit how much mail they accept too: Gmail, for example, accepts [60 messages per minute](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace) for a single mailbox. A misbehaving cron job can send a lot more than that, and the provider may then turn away other mail for that mailbox too. With this delay, `my_vps` makes at most 30 deliveries per minute to each domain, and the rest waits in its queue.
+
+The second setting goes with the delay: without it, a single failed connection would make Postfix put off all mail for that domain.
 
 ### Allowed client certificates
 
