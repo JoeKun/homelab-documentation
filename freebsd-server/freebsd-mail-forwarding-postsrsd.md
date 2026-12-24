@@ -276,7 +276,7 @@ Authentication-Results: mx.google.com;
        spf=pass (google.com: domain of amy@my_domain.tld designates 45.123.89.67 as permitted sender) smtp.mailfrom=amy@my_domain.tld
 ```
 
-Unlike in the headers for Bob’s message earlier, these headers don’t mention anything about DKIM or DMARC: that’s because `my_domain.tld` neither signs its mail with DKIM nor publishes a DMARC policy yet. This will be covered in greater detail in a future guide.
+Unlike in the headers for Bob’s message earlier, these headers don’t mention anything about DKIM or DMARC: that’s because `my_domain.tld` neither signs its mail with DKIM nor publishes a DMARC policy yet. This is covered in greater detail in [Authenticating mail with DKIM and DMARC on FreeBSD](freebsd-mail-authentication-dkim-dmarc.md).
 
 ### System mail is forwarded
 

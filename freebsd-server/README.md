@@ -62,3 +62,4 @@ If you suspect there may be an unspecified prerequisite in any of these document
  28. [Server-side mail rules with Sieve on FreeBSD](freebsd-mail-rules-sieve.md)
  29. [Spam filtering with Rspamd on FreeBSD](freebsd-spam-filtering-rspamd.md)
  30. [Scanning mail for viruses with ClamAV on FreeBSD](freebsd-mail-virus-scanning-clamav.md)
+ 31. [Authenticating mail with DKIM and DMARC on FreeBSD](freebsd-mail-authentication-dkim-dmarc.md)
