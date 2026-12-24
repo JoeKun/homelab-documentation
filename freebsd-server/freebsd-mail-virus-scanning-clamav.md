@@ -163,17 +163,17 @@ It runs every hour, but only contacts Sanesecurity every two hours, and only pri
 
 ## Configure Rspamd
 
-Link three more [configuration fragments](rspamd/usr/local/etc/rspamd/local.d) into Rspamd’s `local.d` directory.
+Link three more [configuration fragments](clamav/usr/local/etc/rspamd/local.d) into Rspamd’s `local.d` directory.
 
 ```console
 # cd /usr/local/etc/rspamd/local.d
 # for file_name in antivirus.conf antivirus_group.conf force_actions.conf; \
   do \
-      ln -s ../../../../../homelab-documentation/freebsd-server/rspamd/usr/local/etc/rspamd/local.d/${file_name}; \
+      ln -s ../../../../../homelab-documentation/freebsd-server/clamav/usr/local/etc/rspamd/local.d/${file_name}; \
   done
 ```
 
-In [`antivirus.conf`](rspamd/usr/local/etc/rspamd/local.d/antivirus.conf), Rspamd is told to send each message to `clamd`. ClamAV ends the name of every third-party signature with `.UNOFFICIAL`, so a match from one of them gets a symbol of its own.
+In [`antivirus.conf`](clamav/usr/local/etc/rspamd/local.d/antivirus.conf), Rspamd is told to send each message to `clamd`. ClamAV ends the name of every third-party signature with `.UNOFFICIAL`, so a match from one of them gets a symbol of its own.
 
 ```
 symbol = "CLAM_VIRUS";
@@ -182,7 +182,7 @@ patterns {
 }
 ```
 
-In [`force_actions.conf`](rspamd/usr/local/etc/rspamd/local.d/force_actions.conf), a rule refuses any message matching an official signature. Without it, a virus from a sender with a good reputation could end up with a score low enough to be accepted.
+In [`force_actions.conf`](clamav/usr/local/etc/rspamd/local.d/force_actions.conf), a rule refuses any message matching an official signature. Without it, a virus from a sender with a good reputation could end up with a score low enough to be accepted.
 
 ```
 REJECT_VIRUS {
@@ -192,7 +192,7 @@ REJECT_VIRUS {
 }
 ```
 
-In [`antivirus_group.conf`](rspamd/usr/local/etc/rspamd/local.d/antivirus_group.conf), a match from a third-party signature gets 8 points. That’s more than the 6 Rspamd needs to mark a message as spam, but less than the 15 it needs to refuse it. Such a message can still be refused if it looks like spam in other ways.
+In [`antivirus_group.conf`](clamav/usr/local/etc/rspamd/local.d/antivirus_group.conf), a match from a third-party signature gets 8 points. That’s more than the 6 Rspamd needs to mark a message as spam, but less than the 15 it needs to refuse it. Such a message can still be refused if it looks like spam in other ways.
 
 ```
 "CLAM_VIRUS_UNOFFICIAL" {
