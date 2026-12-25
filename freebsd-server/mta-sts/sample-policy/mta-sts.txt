@@ -1,0 +1,4 @@
+version: STSv1
+mode: testing
+mx: mx0.my_domain.tld
+max_age: 604800

@@ -93,7 +93,7 @@ _dmarc                  IN      TXT     "v=DMARC1; p=none; aspf=s; rua=mailto:po
 
  - `p=none` asks other servers not to treat failing mail any differently for now.
  - `aspf=s` sets the alignment mode for SPF to strict, which only lets SPF count when it passed for the exact domain in the `From` header. Forwarded mail passes SPF for `srs.my_domain.tld`, regardless of the sender, so without this setting, a forged message forwarded by your server would pass DMARC.
- - `rua` is where other mail servers send their daily aggregate reports summarizing how email from your domain passed or failed SPF, DKIM, and DMARC checks. Use an address in the same domain that reaches you.
+ - `rua` is where other mail servers send their daily aggregate reports summarizing how email from your domain passed or failed SPF, DKIM, and DMARC checks. Use an address in the same domain that delivers to a mailbox on `my_server`, instead of forwarding to an external address. Other providers may refuse forwarded reports; Gmail even does so with the ones Google sends.
 
 Your other domains need both records too, each with its own key and its own reporting address.
 
